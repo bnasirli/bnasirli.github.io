@@ -327,3 +327,12 @@ main {
     text-align: center;
   }
 }
+.about-photo img {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 55%;
+  border-radius: 12px;
+}
