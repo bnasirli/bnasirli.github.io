@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BN Town Map | Pixel Portfolio Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Unbounded:wght@700;800&family=Pinyon+Script&family=Cormorant+Garamond:wght@600;700&family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #24160e;
+      --bg-dark-soft: #362217;
+      --bg-light: #e6dfd3;
+      --bg-paper: #efe9de;
+      --bg-card: #cfc7ba;
+      --accent: #8d6f61;
+      --ink: #1e130c;
+      --good: #2f6b3c;
+      --bad: #9e2a2b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Nav */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--bg-light);
+      padding: 4px 2px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-sub {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.72rem;
+      color: var(--bg-card);
+      opacity: 0.85;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--bg-light);
+      border: 1px solid rgba(230, 223, 211, 0.35);
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--bg-light);
+      color: var(--bg-dark);
+      border-color: var(--bg-light);
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--bg-light);
+      border-radius: 6px;
+      padding: 12px 18px 10px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bg-dark-soft);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.35rem, 3.8vw, 2.25rem);
+      line-height: 1;
+      color: var(--bg-dark);
+    }
+
+    .hero-script {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+      color: var(--accent);
+      line-height: 0.9;
+      margin-left: auto;
+    }
+
+    /* HUD */
+    .hud {
+      background: var(--bg-card);
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat { display: flex; flex-direction: column; gap: 1px; }
+    .stat-label {
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--bg-dark-soft);
+      font-weight: 700;
+    }
+    .stat-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.18rem;
+      color: var(--bg-dark);
+      line-height: 1.1;
+    }
+
+    /* Stage */
+    .stage-card {
+      background: var(--bg-light);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 2px solid var(--bg-dark);
+      background: #9ec07c;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    #mapCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 22, 14, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 10;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal {
+      background: var(--bg-light);
+      color: var(--bg-dark);
+      border: 2px solid var(--bg-dark);
+      border-radius: 6px;
+      padding: 16px 20px;
+      max-width: 500px;
+      max-height: 100%;
+      overflow-y: auto;
+      width: 100%;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-kicker {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .modal h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.1;
+    }
+
+    .modal p {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--bg-dark-soft);
+      margin-bottom: 10px;
+    }
+
+    /* Character Picker */
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .char-card {
+      background: var(--bg-paper);
+      border: 2px solid var(--bg-card);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+    .char-card:hover { transform: translateY(-2px); }
+    .char-card.selected {
+      border-color: var(--bg-dark);
+      background: #fff9f0;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .char-preview {
+      width: 64px;
+      height: 64px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .char-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.78rem;
+      color: var(--bg-dark);
+    }
+    .char-sub {
+      font-size: 0.72rem;
+      color: var(--bg-dark-soft);
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .skill-chip {
+      background: var(--bg-card);
+      color: var(--bg-dark);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--bg-dark);
+    }
+    .skill-chip.locked {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--bg-dark);
+      color: var(--bg-light);
+      border: 2px solid var(--bg-dark);
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--bg-dark-soft); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--bg-dark);
+      border: 1.5px solid var(--bg-dark);
+      padding: 8px 15px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--bg-card); }
+
+    /* Controls */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dpad {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .pad-btn {
+      background: var(--bg-dark);
+      color: var(--bg-light);
+      border: none;
+      border-radius: 4px;
+      padding: 0 11px;
+      height: 36px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pad-btn.dash {
+      background: var(--accent);
+      font-family: 'Special Elite', monospace;
+      font-size: 0.78rem;
+    }
+
+    .pixel-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #24160e;
+      color: #e6dfd3;
+      border: 3px solid #e6dfd3;
+      box-shadow: 0 0 0 3px #24160e, 0 8px 20px rgba(0, 0, 0, 0.4);
+      padding: 10px 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-align: center;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .pixel-banner.show {
+      opacity: 1;
+    }
+
+    .skill-toast {
+      background: #24160e;
+      color: #e6dfd3;
+      border: 2px solid #8d6f61;
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .skill-toast.show {
+      display: flex;
+    }
+    .skill-toast-name {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.65rem;
+      color: #f3c877;
+      white-space: nowrap;
+    }
+    .skill-toast-detail {
+      color: #e6dfd3;
+      font-size: 0.8rem;
+      line-height: 1.3;
+    }
+
+    .status-line {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.8rem;
+      color: var(--bg-dark-soft);
+      flex: 1;
+      text-align: right;
+    }
+
+    .ft {
+      display: flex;
+      justify-content: space-between;
+      color: var(--bg-card);
+      font-size: 0.75rem;
+      padding: 2px 2px 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .canvas-wrap { height: 370px; }
+      .status-line { text-align: left; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <div class="brand">
+        <span>BN</span>
+        <span class="brand-sub">PIXEL TOWN MAP</span>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-btn" href="index.html">Back to Portfolio</a>
+        <button class="nav-btn" data-jump="home" type="button">Home</button>
+        <button class="nav-btn" data-jump="about" type="button">About</button>
+        <button class="nav-btn" data-jump="projects" type="button">Projects</button>
+        <button id="btnSkills" class="nav-btn" type="button">Skills (0/7)</button>
+        <button id="btnCharSwitch" class="nav-btn" type="button">Character</button>
+        <button id="btnReset" class="nav-btn" type="button">Reset</button>
+        <button id="btnMute" class="nav-btn" type="button">Sound: On</button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-top">
+        <span>EXPLORE THE TOWN · DODGE TRAFFIC · EAT BURGERS FOR SKILLS</span>
+        <span>BURLAKHATUN NASIRLI</span>
+      </div>
+      <div class="hero-row">
+        <h1>PORTFOLIO MAP</h1>
+        <div class="hero-script">explore &amp; discover</div>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Map stats">
+      <div class="stat"><span class="stat-label">Player</span><span id="playerVal" class="stat-val">Girl</span></div>
+      <div class="stat"><span class="stat-label">🍔 Burgers (Skills)</span><span id="burgerVal" class="stat-val">0 / 8</span></div>
+      <div class="stat"><span class="stat-label">Cottages Visited</span><span id="placesVal" class="stat-val">0 / 5</span></div>
+      <div class="stat"><span class="stat-label">Dash (Shift)</span><span id="dashVal" class="stat-val">READY</span></div>
+      <div class="stat"><span class="stat-label">Energy</span><span id="livesVal" class="stat-val">♥♥♥</span></div>
+    </section>
+
+    <main class="stage-card">
+      <div id="canvasWrap" class="canvas-wrap">
+        <canvas id="mapCanvas"></canvas>
+        <div id="pixelBanner" class="pixel-banner">NEW SKILL UNLOCKED</div>
+
+        <!-- Character Select Modal -->
+        <div id="introOverlay" class="overlay">
+          <div class="modal">
+            <div class="modal-kicker">Welcome to BN Town</div>
+            <h2>Choose Your Character</h2>
+            <p>Walk the streets connecting <strong>Home</strong>, <strong>About</strong>, <strong>Projects</strong>, <strong>School No. 147</strong>, and <strong>ADA University</strong>. Dodge slow cars &amp; scooters and eat little burgers to unlock my skills &amp; languages!</p>
+            <div class="char-grid">
+              <button id="pickGirl" class="char-card selected" type="button">
+                <canvas id="prevGirl" class="char-preview" width="64" height="64"></canvas>
+                <span class="char-title">GIRL</span>
+                <span class="char-sub">Headphones · Red knit &amp; boots</span>
+              </button>
+              <button id="pickBoy" class="char-card" type="button">
+                <canvas id="prevBoy" class="char-preview" width="64" height="64"></canvas>
+                <span class="char-title">BOY</span>
+                <span class="char-sub">Curly hair · Black streetwear</span>
+              </button>
+            </div>
+            <button id="btnStart" class="btn-primary" type="button">Start Exploring</button>
+          </div>
+        </div>
+
+        <!-- Destination / Skills / Game Over Modal -->
+        <div id="infoOverlay" class="overlay hidden">
+          <div class="modal">
+            <div id="infoKicker" class="modal-kicker">Destination</div>
+            <h2 id="infoTitle">ADA University</h2>
+            <p id="infoBody">Details here.</p>
+            <div id="skillsContainer" class="skills-grid" style="display:none;"></div>
+            <div class="modal-actions">
+              <button id="btnVisitPage" class="btn-primary" type="button">Open Website Section →</button>
+              <button id="btnKeepExploring" class="btn-outline" type="button">Keep Exploring</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="dpad">
+          <button id="btnLeft" class="pad-btn" type="button" aria-label="Left">◀</button>
+          <button id="btnUp" class="pad-btn" type="button" aria-label="Up">▲</button>
+          <button id="btnDown" class="pad-btn" type="button" aria-label="Down">▼</button>
+          <button id="btnRight" class="pad-btn" type="button" aria-label="Right">▶</button>
+          <button id="btnDash" class="pad-btn dash" type="button">DASH</button>
+        </div>
+        <div id="statusLine" class="status-line">Walk along the streets, eat 🍔 burgers, and visit any cottage to open its website details!</div>
+      </div>
+      <div id="skillToast" class="skill-toast"><span id="skillToastName" class="skill-toast-name"></span><span id="skillToastDetail" class="skill-toast-detail"></span></div>
+    </main>
+
+    <footer class="ft">
+      <span>&copy; 2026 Burlakhatun Nasirli &middot; Home · About · Projects · School No. 147 · ADA University</span>
+      <span>Minimap in top-right · Compass in bottom-left · Shift to Dash</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const LIVE_NAV = true;
+      const PAGE_URLS = {
+        home: 'index.html',
+        about: 'about.html',
+        projects: 'projects.html',
+        school147: 'about.html#education',
+        ada: 'about.html#ada'
+      };
+
+      const BURGER_SKILLS = [
+        { x: 360, y: 400, skill: 'Python', kind: 'Technical', detail: 'Technical & software programming fundamentals' },
+        { x: 600, y: 530, skill: 'HTML', kind: 'Technical', detail: 'Building & structuring personal portfolio web pages' },
+        { x: 840, y: 400, skill: 'Microsoft Excel', kind: 'Software', detail: 'Spreadsheets, data organization & calculations' },
+        { x: 600, y: 210, skill: 'Microsoft PowerPoint', kind: 'Software', detail: 'Structured presentations & slide design' },
+        { x: 400, y: 210, skill: 'Azerbaijani', kind: 'Language', detail: 'Native fluency' },
+        { x: 800, y: 210, skill: 'English', kind: 'Language', detail: 'Proficient — Duolingo English Test Certificate (Score: 135)' },
+        { x: 250, y: 550, skill: 'Russian', kind: 'Language', detail: 'Upper-Intermediate proficiency' },
+        { x: 950, y: 550, skill: 'Teamwork, Reliability & Punctuality', kind: 'Work Ethic', detail: 'Collaborative group work & consistent follow-through' }
+      ];
+
+      // All 5 destinations styled as pixel-art ivy cottages inspired by reference
+      const LOCATIONS = [
+        {
+          id: 'home',
+          label: 'HOME',
+          x: 600,
+          y: 400,
+          w: 128,
+          h: 88,
+          roofBase: '#b8947b',
+          roofDark: '#8b6851',
+          brickBase: '#8c4e32',
+          brickDark: '#6b3722',
+          doorColor: '#7b587d',
+          kicker: 'Main Portfolio · index.html',
+          title: 'Home Page',
+          body: "I'm Burlakhatun Nasirli, studying BSIT at ADA University. Most of what you'll find here comes from hands-on projects, group work, and a lot of trial and error along the way.",
+          btnLabel: 'Go to Home Page →'
+        },
+        {
+          id: 'school147',
+          label: '147 NO. SCHOOL',
+          x: 210,
+          y: 210,
+          w: 136,
+          h: 88,
+          roofBase: '#8fa0b3',
+          roofDark: '#63758a',
+          brickBase: '#9c5a3c',
+          brickDark: '#733e27',
+          doorColor: '#4a607a',
+          kicker: 'School Education · about.html',
+          title: 'Technical Humanitarian Lyceum No. 147',
+          body: 'Graduated from Technical Humanitarian Lyceum No. 147 with a red diploma (honors) in both the 9th and 11th grades.',
+          btnLabel: 'See Education Details →'
+        },
+        {
+          id: 'ada',
+          label: 'ADA UNIVERSITY',
+          x: 990,
+          y: 210,
+          w: 136,
+          h: 88,
+          roofBase: '#7ea683',
+          roofDark: '#537a58',
+          brickBase: '#8c4e32',
+          brickDark: '#6b3722',
+          doorColor: '#3c5a3e',
+          kicker: 'Higher Education · about.html',
+          title: 'ADA University',
+          body: 'First-year BSIT student at ADA University, admitted through the State Examination Center (SEC / DİM) entrance exam.',
+          btnLabel: 'See University Details →'
+        },
+        {
+          id: 'about',
+          label: 'ABOUT',
+          x: 210,
+          y: 610,
+          w: 130,
+          h: 88,
+          roofBase: '#c29b82',
+          roofDark: '#946f58',
+          brickBase: '#8f5238',
+          brickDark: '#693722',
+          doorColor: '#7b587d',
+          kicker: 'Background & Bio · about.html',
+          title: 'About Me',
+          body: 'First-year BSIT student at ADA University. Explore my background, skills (Python, HTML, Excel, PowerPoint), and languages (Azerbaijani, English, Russian).',
+          btnLabel: 'Go to About Page →'
+        },
+        {
+          id: 'projects',
+          label: 'PROJECTS',
+          x: 990,
+          y: 610,
+          w: 132,
+          h: 88,
+          roofBase: '#c78a63',
+          roofDark: '#995f3c',
+          brickBase: '#854b32',
+          brickDark: '#5e321f',
+          doorColor: '#4e5d6c',
+          kicker: 'Work & Builds · projects.html',
+          title: 'My Projects',
+          body: 'Explore my BSIT projects: Logic Gates (I built the NOT gate and edited most of the video); Hour of AI outreach at Baku Secondary School No. 29 (I arranged the venue, prepared badges, and supported students with Bug Arena); and Robotics (I filmed and edited the build and presented the technical issues from testing).',
+          btnLabel: 'Go to Projects Page →'
+        }
+      ];
+
+      const ROADS = [
+        [210, 210, 990, 210],
+        [210, 610, 990, 610],
+        [210, 210, 210, 610],
+        [990, 210, 990, 610],
+        [210, 400, 990, 400],
+        [600, 210, 600, 610],
+        [210, 210, 600, 400],
+        [990, 210, 600, 400],
+        [210, 610, 600, 400],
+        [990, 610, 600, 400]
+      ];
+
+      const TREES = [
+        [90, 115], [420, 105], [780, 105], [1110, 115],
+        [85, 400], [1115, 400], [90, 705], [440, 710], [760, 710], [1110, 705],
+        [430, 315], [770, 315], [430, 495], [770, 495]
+      ];
+
+      const WORLD_W = 1200;
+      const WORLD_H = 800;
+      let CW = 800;
+      let CH = 440;
+      let animId = null;
+      let lastTime = 0;
+
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('canvasWrap');
+
+      const playerVal = document.getElementById('playerVal');
+      const burgerVal = document.getElementById('burgerVal');
+      const placesVal = document.getElementById('placesVal');
+      const dashVal = document.getElementById('dashVal');
+      const livesVal = document.getElementById('livesVal');
+      const statusLine = document.getElementById('statusLine');
+      const pixelBanner = document.getElementById('pixelBanner');
+      const skillToast = document.getElementById('skillToast');
+      const skillToastName = document.getElementById('skillToastName');
+      const skillToastDetail = document.getElementById('skillToastDetail');
+      let bannerTimer = null;
+      const btnSkills = document.getElementById('btnSkills');
+
+      const introOverlay = document.getElementById('introOverlay');
+      const infoOverlay = document.getElementById('infoOverlay');
+      const infoKicker = document.getElementById('infoKicker');
+      const infoTitle = document.getElementById('infoTitle');
+      const infoBody = document.getElementById('infoBody');
+      const skillsContainer = document.getElementById('skillsContainer');
+      const btnVisitPage = document.getElementById('btnVisitPage');
+      const btnKeepExploring = document.getElementById('btnKeepExploring');
+
+      const pickGirl = document.getElementById('pickGirl');
+      const pickBoy = document.getElementById('pickBoy');
+      const btnStart = document.getElementById('btnStart');
+      const btnCharSwitch = document.getElementById('btnCharSwitch');
+      const btnReset = document.getElementById('btnReset');
+      const btnMute = document.getElementById('btnMute');
+
+      // Audio
+      let audioCtx = null;
+      let muted = false;
+      function ensureAudio() {
+        if (muted) return;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }
+      function chime(freq, dur, type) {
+        if (muted || !audioCtx) return;
+        try {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = type || 'triangle';
+          o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function createVehicles() {
+        return [
+          { kind: 'car', color: '#c63d33', x: 350, y: 210, vx: 78, vy: 0, minX: 300, maxX: 900, minY: 210, maxY: 210, r: 16 },
+          { kind: 'scooter', color: '#e69d2c', x: 820, y: 610, vx: -92, vy: 0, minX: 300, maxX: 900, minY: 610, maxY: 610, r: 12 },
+          { kind: 'car', color: '#33658a', x: 210, y: 340, vx: 0, vy: 72, minX: 210, maxX: 210, minY: 280, maxY: 540, r: 16 },
+          { kind: 'scooter', color: '#2b9384', x: 990, y: 490, vx: 0, vy: -88, minX: 990, maxX: 990, minY: 280, maxY: 540, r: 12 },
+          { kind: 'car', color: '#d97b29', x: 360, y: 400, vx: 70, vy: 0, minX: 255, maxX: 505, minY: 400, maxY: 400, r: 15 },
+          { kind: 'scooter', color: '#3d7a55', x: 840, y: 400, vx: -84, vy: 0, minX: 695, maxX: 945, minY: 400, maxY: 400, r: 12 }
+        ];
+      }
+
+      const state = {
+        started: false,
+        modalOpen: false,
+        gameOver: false,
+        activeLocation: null,
+        gender: 'girl',
+        walkPhase: 0,
+        lives: 3,
+        invuln: 0,
+        shake: 0,
+        visited: {},
+        burgers: BURGER_SKILLS.map((b, i) => ({ ...b, id: i, eaten: false })),
+        vehicles: createVehicles(),
+        player: { x: 600, y: 500, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null },
+        keys: { up: false, down: false, left: false, right: false },
+        particles: [],
+        popups: []
+      };
+
+      function resetGame() {
+        state.modalOpen = false;
+        state.gameOver = false;
+        state.activeLocation = null;
+        state.lives = 3;
+        state.invuln = 0;
+        state.shake = 0;
+        state.visited = {};
+        state.burgers.forEach((b) => { b.eaten = false; });
+        state.vehicles = createVehicles();
+        state.player = { x: 600, y: 500, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null };
+        state.particles = [];
+        state.popups = [];
+        infoOverlay.classList.add('hidden');
+        skillToast.classList.remove('show');
+        pixelBanner.classList.remove('show');
+        statusLine.style.display = '';
+        statusLine.textContent = 'Walk along the streets, eat 🍔 burgers, and visit any cottage to open its website details!';
+        updateHUD();
+      }
+
+      // Pixel helper
+      function px(c, x, y, w, h, col) {
+        c.fillStyle = col;
+        c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      // Pixel-art Girl (headphones, wavy dark hair, red sweater, black skirt, combat boots)
+      // & Pixel-art Boy (curly dark hair, black streetwear jacket, silver chain, baggy jeans, white sneakers)
+      function drawCharacter(c, cx, cy, gender, walkPhase, scale) {
+        c.save();
+        c.translate(Math.round(cx), Math.round(cy));
+        c.scale(scale || 1, scale || 1);
+        const bob = Math.round(Math.sin(walkPhase) * 1.5);
+        const step = Math.round(Math.sin(walkPhase) * 2.5);
+
+        // Shadow
+        c.fillStyle = 'rgba(20, 25, 15, 0.25)';
+        c.fillRect(-9, 17, 18, 4);
+
+        if (gender === 'girl') {
+          // Boots + legs
+          px(c, -6, 8 + step * 0.4, 4, 5, '#f2c7a5');
+          px(c, 2, 8 - step * 0.4, 4, 5, '#f2c7a5');
+          px(c, -7, 12 + step * 0.4, 5, 7, '#18181b');
+          px(c, 2, 12 - step * 0.4, 5, 7, '#18181b');
+          // Boot buckles
+          px(c, -7, 14 + step * 0.4, 2, 1, '#9ca3af');
+          px(c, 5, 14 - step * 0.4, 2, 1, '#9ca3af');
+
+          // Wavy dark hair (back)
+          px(c, -12, -16 + bob, 24, 22, '#1f1614');
+          px(c, -13, -10 + bob, 26, 13, '#2d201c');
+
+          // Black pleated skirt
+          px(c, -9, 4 + bob, 18, 6, '#141418');
+          px(c, -5, 4 + bob, 2, 6, '#27272e');
+          px(c, 3, 4 + bob, 2, 6, '#27272e');
+
+          // Red knit sweater + sleeves
+          px(c, -10, -4 + bob, 20, 9, '#a61c24');
+          px(c, -12, -3 + bob, 3, 8, '#8a141b');
+          px(c, 9, -3 + bob, 3, 8, '#8a141b');
+          // Silver necklace
+          px(c, -2, -4 + bob, 4, 2, '#d1d5db');
+          px(c, -1, -2 + bob, 2, 2, '#f3f4f6');
+
+          // Face
+          px(c, -7, -14 + bob, 14, 10, '#f5cfb0');
+          // Rosy cheeks
+          px(c, -6, -8 + bob, 2, 2, '#e8968a');
+          px(c, 4, -8 + bob, 2, 2, '#e8968a');
+          // Eyes
+          px(c, -5, -10 + bob, 3, 3, '#1f1614');
+          px(c, 2, -10 + bob, 3, 3, '#1f1614');
+          px(c, -4, -10 + bob, 1, 1, '#ffffff');
+          px(c, 3, -10 + bob, 1, 1, '#ffffff');
+
+          // Hair bangs
+          px(c, -8, -17 + bob, 16, 5, '#1f1614');
+          px(c, -9, -14 + bob, 3, 6, '#1f1614');
+          px(c, 6, -14 + bob, 3, 6, '#1f1614');
+
+          // White over-ear headphones
+          px(c, -10, -19 + bob, 20, 3, '#e5e7eb');
+          px(c, -12, -16 + bob, 3, 8, '#f3f4f6');
+          px(c, 9, -16 + bob, 3, 8, '#f3f4f6');
+          px(c, -13, -13 + bob, 3, 5, '#d1d5db');
+          px(c, 10, -13 + bob, 3, 5, '#d1d5db');
+        } else {
+          // Baggy dark jeans + white sneakers
+          px(c, -8, 5 + bob, 7, 10 + step * 0.3, '#1e293b');
+          px(c, 1, 5 + bob, 7, 10 - step * 0.3, '#1e293b');
+          px(c, -9, 14 + step * 0.3, 7, 4, '#e5e7eb');
+          px(c, 2, 14 - step * 0.3, 7, 4, '#e5e7eb');
+          // Pocket chain
+          px(c, 5, 6 + bob, 3, 3, '#cbd5e1');
+
+          // Black streetwear jacket + inner tee
+          px(c, -10, -5 + bob, 20, 11, '#18181b');
+          px(c, -4, -5 + bob, 8, 10, '#27272a');
+          // White zip trim + silver cross chain
+          px(c, -5, -5 + bob, 1, 10, '#e5e7eb');
+          px(c, 4, -5 + bob, 1, 10, '#e5e7eb');
+          px(c, -2, -4 + bob, 4, 2, '#d1d5db');
+          px(c, -1, -2 + bob, 2, 3, '#f3f4f6');
+
+          // Hands
+          px(c, -11, 2 + bob, 3, 4, '#dfa883');
+          px(c, 8, 2 + bob, 3, 4, '#dfa883');
+
+          // Face
+          px(c, -7, -14 + bob, 14, 10, '#dfa883');
+          // Eyes & brows
+          px(c, -5, -11 + bob, 3, 1, '#1c1412');
+          px(c, 2, -11 + bob, 3, 1, '#1c1412');
+          px(c, -5, -9 + bob, 3, 2, '#1c1412');
+          px(c, 2, -9 + bob, 3, 2, '#1c1412');
+          // White earbud
+          px(c, 6, -9 + bob, 2, 3, '#ffffff');
+
+          // Curly dark hair
+          px(c, -10, -21 + bob, 20, 8, '#1c1412');
+          px(c, -11, -18 + bob, 22, 6, '#291e1b');
+          px(c, -8, -22 + bob, 16, 3, '#291e1b');
+        }
+
+        c.restore();
+      }
+
+      function drawPreviews() {
+        const gCtx = document.getElementById('prevGirl').getContext('2d');
+        const bCtx = document.getElementById('prevBoy').getContext('2d');
+        gCtx.imageSmoothingEnabled = false;
+        bCtx.imageSmoothingEnabled = false;
+        gCtx.clearRect(0, 0, 64, 64);
+        bCtx.clearRect(0, 0, 64, 64);
+        drawCharacter(gCtx, 32, 34, 'girl', 0, 1.35);
+        drawCharacter(bCtx, 32, 34, 'boy', 0, 1.35);
+      }
+
+      // Cozy Pixel-Art Ivy Cottage inspired by reference (-2.jpg)
+      function drawHouse(loc, visited) {
+        const bx = Math.round(loc.x - loc.w / 2);
+        const by = Math.round(loc.y - loc.h / 2);
+        const w = loc.w;
+        const h = loc.h;
+
+        // Garden lawn base
+        px(ctx, bx - 10, by - 4, w + 20, h + 16, visited ? '#6ba368' : '#b7b09c');
+        ctx.strokeStyle = '#3b352c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 10, by - 4, w + 20, h + 16);
+
+        // Twin brick chimneys
+        px(ctx, bx + 8, by - 22, 12, 24, '#9c4e35');
+        px(ctx, bx + 11, by - 28, 6, 8, '#7a3b26');
+        px(ctx, bx + w - 20, by - 22, 12, 24, '#9c4e35');
+        px(ctx, bx + w - 17, by - 28, 6, 8, '#7a3b26');
+
+        // Textured pixel shingle roof
+        px(ctx, bx - 4, by - 10, w + 8, 36, loc.roofBase);
+        for (let rx = bx; rx < bx + w - 6; rx += 14) {
+          px(ctx, rx, by - 6, 8, 5, loc.roofDark);
+          px(ctx, rx + 5, by + 4, 8, 5, loc.roofDark);
+          px(ctx, rx + 2, by + 14, 8, 5, loc.roofDark);
+        }
+
+        // Brick body
+        px(ctx, bx, by + 24, w, h - 24, loc.brickBase);
+        for (let rx = bx + 6; rx < bx + w - 12; rx += 18) {
+          px(ctx, rx, by + 32, 10, 5, loc.brickDark);
+          px(ctx, rx + 6, by + 50, 10, 5, loc.brickDark);
+          px(ctx, rx + 3, by + 68, 10, 5, loc.brickDark);
+        }
+
+        // Two Dormer Windows on roof
+        [bx + 18, bx + w - 40].forEach((dx) => {
+          px(ctx, dx - 2, by - 6, 26, 22, '#e6dcc8');
+          px(ctx, dx + 2, by - 2, 18, 14, '#363b52');
+          px(ctx, dx + 10, by - 2, 2, 14, '#7b587d');
+        });
+
+        // Ground Floor Windows
+        [bx + 10, bx + w - 38].forEach((wx) => {
+          px(ctx, wx, by + 42, 28, 22, '#e6dcc8');
+          px(ctx, wx + 3, by + 45, 22, 16, '#3b4259');
+          px(ctx, wx + 13, by + 45, 2, 16, '#8b7e99');
+        });
+
+        // Center Gabled Porch & Front Door
+        px(ctx, loc.x - 16, by + 30, 32, 14, '#e6dcc8');
+        px(ctx, loc.x - 13, by + 40, 26, h - 16, '#d9ceb8');
+        px(ctx, loc.x - 10, by + 44, 20, h - 20, loc.doorColor);
+        px(ctx, loc.x + 4, by + 62, 3, 3, '#1f1614');
+
+        // Stone stepping path
+        px(ctx, loc.x - 10, by + h, 20, 6, '#c7b89e');
+        px(ctx, loc.x - 12, by + h + 6, 20, 6, '#b3a388');
+
+        // Climbing green ivy & flower bushes (pixel style)
+        px(ctx, bx - 4, by + 20, 26, 14, '#3d6b35');
+        px(ctx, bx - 6, by + 32, 16, 34, '#2f5429');
+        px(ctx, bx + 4, by + 66, 24, 14, '#4b7d42');
+        // Little pink & yellow flowers
+        px(ctx, bx + 8, by + 72, 3, 3, '#f29cb8');
+        px(ctx, bx + 15, by + 69, 3, 3, '#f7d060');
+        px(ctx, bx + 22, by + 73, 3, 3, '#f29cb8');
+        // Right ivy bush
+        px(ctx, bx + w - 12, by + 50, 16, 30, '#3d6b35');
+
+        // Crisp Label Plate below cottage
+        px(ctx, loc.x - w / 2 - 4, by + h + 10, w + 8, 22, visited ? '#2f6b3c' : '#24160e');
+        ctx.fillStyle = '#fff9f0';
+        ctx.font = '800 10.5px Unbounded, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((visited ? '✓ ' : '') + loc.label, loc.x, by + h + 21);
+      }
+
+      function drawBurger(x, y, bob) {
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y + bob));
+        px(ctx, -10, 8, 20, 3, 'rgba(0,0,0,0.2)');
+        px(ctx, -10, 3, 20, 5, '#d99b43');
+        px(ctx, -11, 0, 22, 3, '#4c9a45');
+        px(ctx, -10, -4, 20, 4, '#5c2c16');
+        px(ctx, -10, -9, 20, 5, '#e5a94c');
+        px(ctx, -7, -11, 14, 3, '#e5a94c');
+        px(ctx, -4, -9, 2, 2, '#fff8e8');
+        px(ctx, 3, -9, 2, 2, '#fff8e8');
+        ctx.restore();
+      }
+
+      function drawVehicle(v) {
+        ctx.save();
+        ctx.translate(Math.round(v.x), Math.round(v.y));
+        ctx.rotate(Math.atan2(v.vy, v.vx));
+
+        if (v.kind === 'car') {
+          px(ctx, -18, -10, 36, 22, 'rgba(0,0,0,0.24)');
+          px(ctx, -19, -12, 38, 24, v.color);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(-19, -12, 38, 24);
+          px(ctx, -7, -8, 16, 16, '#d7e3ec');
+          px(ctx, 16, -9, 3, 5, '#ffe98a');
+          px(ctx, 16, 4, 3, 5, '#ffe98a');
+        } else {
+          px(ctx, -13, -6, 26, 12, 'rgba(0,0,0,0.2)');
+          px(ctx, -14, -3, 28, 6, '#222629');
+          px(ctx, -10, -5, 18, 10, v.color);
+          px(ctx, 9, -8, 3, 16, '#f5f5f5');
+          px(ctx, 12, -2, 3, 4, '#ffe98a');
+        }
+        ctx.restore();
+      }
+
+      function updateHUD() {
+        const eatenCount = state.burgers.filter((b) => b.eaten).length;
+        const visitedCount = Object.keys(state.visited).length;
+        playerVal.textContent = state.gender === 'girl' ? 'Girl' : 'Boy';
+        burgerVal.textContent = eatenCount + ' / ' + state.burgers.length;
+        placesVal.textContent = visitedCount + ' / ' + LOCATIONS.length;
+        dashVal.textContent = state.player.dashCd <= 0 ? 'READY' : Math.ceil(state.player.dashCd * 10) / 10 + 's';
+        livesVal.textContent = state.lives > 0 ? '♥'.repeat(state.lives) : '0';
+        btnSkills.textContent = 'Skills (' + eatenCount + '/' + state.burgers.length + ')';
+      }
+
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        CW = Math.max(300, rect.width);
+        CH = Math.max(280, rect.height);
+        canvas.width = Math.floor(CW * dpr);
+        canvas.height = Math.floor(CH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        draw();
+      }
+
+      function burst(x, y, color) {
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12;
+          const s = 45 + Math.random() * 75;
+          state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, color });
+        }
+      }
+
+      function popup(x, y, text, color) {
+        state.popups.push({ x, y, text, color, life: 1.4 });
+      }
+
+      function triggerDash() {
+        ensureAudio();
+        if (!state.started || state.modalOpen || state.player.dashCd > 0) return;
+        state.player.dashTime = 0.22;
+        state.player.dashCd = 1.4;
+        chime(720, 0.08, 'sine');
+        burst(state.player.x, state.player.y, '#8d6f61');
+        updateHUD();
+      }
+
+      function openLocationModal(loc) {
+        state.modalOpen = true;
+        state.gameOver = false;
+        state.activeLocation = loc;
+        state.player.tx = null;
+        state.player.ty = null;
+        state.visited[loc.id] = true;
+        updateHUD();
+        chime(587, 0.09, 'triangle');
+        setTimeout(() => chime(784, 0.14, 'triangle'), 70);
+
+        skillsContainer.style.display = 'none';
+        infoKicker.textContent = loc.kicker;
+        infoTitle.textContent = loc.title;
+        infoBody.textContent = loc.body;
+
+        btnVisitPage.style.display = 'inline-block';
+        btnVisitPage.textContent = loc.btnLabel;
+        btnKeepExploring.textContent = 'Keep Exploring';
+        infoOverlay.classList.remove('hidden');
+        statusLine.textContent = 'Arrived at ' + loc.title + '!';
+      }
+
+      function openGameOverModal() {
+        state.modalOpen = true;
+        state.gameOver = true;
+        state.activeLocation = null;
+        skillsContainer.style.display = 'none';
+        infoKicker.textContent = 'Traffic Mishap';
+        infoTitle.textContent = 'Watch Out for Traffic!';
+        infoBody.textContent = 'A car or scooter bumped into you! Use Shift (or DASH) to cross busy streets safely.';
+        btnVisitPage.style.display = 'none';
+        btnKeepExploring.textContent = 'Try Again';
+        infoOverlay.classList.remove('hidden');
+      }
+
+      function openSkillsModal() {
+        state.modalOpen = true;
+        state.gameOver = false;
+        state.activeLocation = null;
+        skillsContainer.innerHTML = '';
+        skillsContainer.style.display = 'flex';
+        infoKicker.textContent = 'Burgers Eaten · Skills & Languages';
+        infoTitle.textContent = 'Unlocked Skills';
+        const eatenCount = state.burgers.filter((b) => b.eaten).length;
+        infoBody.textContent = eatenCount === state.burgers.length
+          ? 'You ate every burger on the map and unlocked all skills & languages!'
+          : 'Eat more 🍔 burgers along the roads to unlock every skill and language (' + eatenCount + '/' + state.burgers.length + ').';
+
+        state.burgers.forEach((b) => {
+          const span = document.createElement('span');
+          span.className = 'skill-chip' + (b.eaten ? '' : ' locked');
+          span.textContent = b.eaten ? '🍔 ' + b.skill + ' (' + b.kind + ')' : '🍔 ??? (Locked)';
+          skillsContainer.appendChild(span);
+        });
+        btnVisitPage.style.display = 'none';
+        btnKeepExploring.textContent = 'Keep Exploring';
+        infoOverlay.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        if (state.gameOver) {
+          resetGame();
+          return;
+        }
+        infoOverlay.classList.add('hidden');
+        state.modalOpen = false;
+        if (state.activeLocation) {
+          state.player.y = Math.min(WORLD_H - 40, state.activeLocation.y + state.activeLocation.h / 2 + 40);
+        }
+        state.activeLocation = null;
+      }
+
+      let lastVisitedCooldown = 0;
+
+      function update(dt) {
+        if (!state.started || state.modalOpen) return;
+
+        const pl = state.player;
+        if (pl.dashCd > 0) {
+          pl.dashCd = Math.max(0, pl.dashCd - dt);
+          updateHUD();
+        }
+        if (pl.dashTime > 0) pl.dashTime = Math.max(0, pl.dashTime - dt);
+        if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+        if (lastVisitedCooldown > 0) lastVisitedCooldown = Math.max(0, lastVisitedCooldown - dt);
+
+        let dx = 0, dy = 0;
+        if (state.keys.left) dx -= 1;
+        if (state.keys.right) dx += 1;
+        if (state.keys.up) dy -= 1;
+        if (state.keys.down) dy += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          pl.tx = null; pl.ty = null;
+        } else if (pl.tx !== null) {
+          const vx = pl.tx - pl.x;
+          const vy = pl.ty - pl.y;
+          const d = Math.hypot(vx, vy);
+          if (d < 6) { pl.tx = null; pl.ty = null; }
+          else { dx = vx / d; dy = vy / d; }
+        }
+
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          const spd = pl.speed * (pl.dashTime > 0 ? 2.2 : 1);
+          pl.x = Math.max(30, Math.min(WORLD_W - 30, pl.x + (dx / len) * spd * dt));
+          pl.y = Math.max(30, Math.min(WORLD_H - 30, pl.y + (dy / len) * spd * dt));
+          state.walkPhase += dt * (pl.dashTime > 0 ? 18 : 11);
+        }
+
+        for (const v of state.vehicles) {
+          v.x += v.vx * dt;
+          v.y += v.vy * dt;
+          if (v.vx !== 0) {
+            if (v.x < v.minX) { v.x = v.minX; v.vx = Math.abs(v.vx); }
+            if (v.x > v.maxX) { v.x = v.maxX; v.vx = -Math.abs(v.vx); }
+          }
+          if (v.vy !== 0) {
+            if (v.y < v.minY) { v.y = v.minY; v.vy = Math.abs(v.vy); }
+            if (v.y > v.maxY) { v.y = v.maxY; v.vy = -Math.abs(v.vy); }
+          }
+
+          if (state.invuln <= 0 && pl.dashTime <= 0 && Math.hypot(pl.x - v.x, pl.y - v.y) < pl.r + v.r) {
+            state.lives--;
+            state.invuln = 1.4;
+            state.shake = 7;
+            chime(165, 0.16, 'sawtooth');
+            burst(pl.x, pl.y, '#9e2a2b');
+            popup(pl.x, pl.y - 20, '-1 ♥ Watch traffic!', '#9e2a2b');
+            statusLine.textContent = 'Bumped by a ' + v.kind + '! Use Shift / DASH to cross safely.';
+            updateHUD();
+            if (state.lives <= 0) {
+              openGameOverModal();
+              return;
+            }
+          }
+        }
+
+        for (const b of state.burgers) {
+          if (b.eaten) continue;
+          if (Math.hypot(pl.x - b.x, pl.y - b.y) < 30) {
+            b.eaten = true;
+            chime(660, 0.08, 'triangle');
+            setTimeout(() => chime(880, 0.12, 'triangle'), 60);
+            burst(b.x, b.y, '#e5a94c');
+            pixelBanner.classList.add('show');
+            statusLine.textContent = 'NEW SKILL UNLOCKED!';
+            if (bannerTimer) clearTimeout(bannerTimer);
+            bannerTimer = setTimeout(() => {
+              pixelBanner.classList.remove('show');
+              skillToastName.textContent = '🍔 ' + b.kind.toUpperCase() + ' (' + b.skill.toUpperCase() + ')';
+              skillToastDetail.textContent = b.detail;
+              skillToast.classList.add('show');
+              statusLine.textContent = b.kind + ' (' + b.skill + ') unlocked — keep exploring!';
+            }, 1100);
+            updateHUD();
+          }
+        }
+
+        if (lastVisitedCooldown <= 0) {
+          for (const loc of LOCATIONS) {
+            if (Math.abs(pl.x - loc.x) < loc.w / 2 && Math.abs(pl.y - loc.y) < loc.h / 2) {
+              lastVisitedCooldown = 0.6;
+              openLocationModal(loc);
+              return;
+            }
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          state.popups[i].y -= 26 * dt; state.popups[i].life -= dt;
+          if (state.popups[i].life <= 0) state.popups.splice(i, 1);
+        }
+      }
+
+      function drawMinimap() {
+        const mw = 138;
+        const mh = 92;
+        const mx = CW - mw - 12;
+        const my = 12;
+        const sx = mw / WORLD_W;
+        const sy = mh / WORLD_H;
+
+        ctx.fillStyle = 'rgba(246, 239, 226, 0.94)';
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeStyle = '#24160e';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(mx, my, mw, mh);
+
+        ctx.strokeStyle = '#6b7075';
+        ctx.lineWidth = 2.2;
+        for (const r of ROADS) {
+          ctx.beginPath();
+          ctx.moveTo(mx + r[0] * sx, my + r[1] * sy);
+          ctx.lineTo(mx + r[2] * sx, my + r[3] * sy);
+          ctx.stroke();
+        }
+
+        for (const b of state.burgers) {
+          if (b.eaten) continue;
+          ctx.fillStyle = '#e5a94c';
+          ctx.fillRect(mx + b.x * sx - 2, my + b.y * sy - 2, 4, 4);
+        }
+
+        for (const loc of LOCATIONS) {
+          ctx.fillStyle = state.visited[loc.id] ? '#2f6b3c' : loc.roofDark;
+          ctx.fillRect(mx + loc.x * sx - 4, my + loc.y * sy - 3, 8, 6);
+        }
+
+        ctx.fillStyle = '#c63d33';
+        ctx.beginPath();
+        ctx.arc(mx + state.player.x * sx, my + state.player.y * sy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawCompass() {
+        const cx = 36;
+        const cy = CH - 36;
+        ctx.save();
+        ctx.fillStyle = 'rgba(246, 239, 226, 0.9)';
+        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#24160e';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9e2a2b';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 14); ctx.lineTo(cx - 4, cy); ctx.lineTo(cx + 4, cy); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#24160e';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 14); ctx.lineTo(cx - 4, cy); ctx.lineTo(cx + 4, cy); ctx.closePath(); ctx.fill();
+
+        ctx.font = '800 9px "DM Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('N', cx, cy - 16);
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.fillStyle = '#9ac075';
+        ctx.fillRect(0, 0, CW, CH);
+
+        const camX = Math.max(0, Math.min(WORLD_W - CW, state.player.x - CW / 2));
+        const camY = Math.max(0, Math.min(WORLD_H - CH, state.player.y - CH / 2));
+        const sxOff = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        const syOff = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+
+        ctx.save();
+        ctx.translate(-camX + sxOff, -camY + syOff);
+
+        // Grass tufts
+        ctx.fillStyle = '#89b362';
+        for (let gx = 40; gx < WORLD_W; gx += 110) {
+          for (let gy = 40; gy < WORLD_H; gy += 110) {
+            px(ctx, gx, gy, 18, 6, '#89b362');
+            px(ctx, gx + 4, gy - 4, 10, 4, '#89b362');
+          }
+        }
+
+        // Scenic Town Pond
+        ctx.fillStyle = '#6baed6';
+        ctx.strokeStyle = '#d9cfb8';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(105, 510, 48, 30, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Sidewalks + Asphalt Roads
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#d7d0c3';
+        ctx.lineWidth = 48;
+        for (const r of ROADS) {
+          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#4a4e54';
+        ctx.lineWidth = 36;
+        for (const r of ROADS) {
+          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.setLineDash([12, 12]);
+        ctx.strokeStyle = 'rgba(255, 250, 235, 0.72)';
+        ctx.lineWidth = 2;
+        for (const r of ROADS) {
+          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Pixel-style Trees
+        for (const t of TREES) {
+          px(ctx, t[0] - 4, t[1] + 8, 8, 12, '#5c3b24');
+          px(ctx, t[0] - 16, t[1] - 12, 32, 22, '#3d6b35');
+          px(ctx, t[0] - 12, t[1] - 18, 24, 10, '#4f8545');
+          px(ctx, t[0] - 8, t[1] - 14, 14, 10, '#68a35a');
+        }
+
+        // All 5 Pixel-Art Ivy Cottages
+        for (const loc of LOCATIONS) {
+          drawHouse(loc, !!state.visited[loc.id]);
+        }
+
+        // Little Burgers
+        const tNow = performance.now() / 320;
+        for (const b of state.burgers) {
+          if (b.eaten) continue;
+          drawBurger(b.x, b.y, Math.sin(tNow + b.id) * 3);
+        }
+
+        // Cars & Scooters
+        for (const v of state.vehicles) drawVehicle(v);
+
+        if (state.player.tx !== null) {
+          ctx.strokeStyle = 'rgba(36, 22, 14, 0.45)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(state.player.tx, state.player.ty, 9, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Player
+        if (state.invuln <= 0 || Math.floor(state.invuln * 12) % 2 === 0) {
+          drawCharacter(ctx, state.player.x, state.player.y, state.gender, state.walkPhase, 1.2);
+        }
+
+        for (const pt of state.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, 4, 4);
+          ctx.globalAlpha = 1;
+        }
+        ctx.font = '700 13px "DM Sans", sans-serif';
+        ctx.textAlign = 'center';
+        for (const pp of state.popups) {
+          ctx.globalAlpha = Math.max(0, pp.life);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+        drawMinimap();
+        drawCompass();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        draw();
+        animId = requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        if (!state.started || state.modalOpen) return;
+        const rect = canvas.getBoundingClientRect();
+        const camX = Math.max(0, Math.min(WORLD_W - CW, state.player.x - CW / 2));
+        const camY = Math.max(0, Math.min(WORLD_H - CH, state.player.y - CH / 2));
+        state.player.tx = (e.clientX - rect.left) + camX;
+        state.player.ty = (e.clientY - rect.top) + camY;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.keys.up = true;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.down = true;
+        if (e.key === 'Shift') triggerDash();
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.keys.up = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.down = false;
+      });
+
+      function bindPad(id, k) {
+        const el = document.getElementById(id);
+        const on = (e) => { e.preventDefault(); ensureAudio(); state.keys[k] = true; };
+        const off = (e) => { e.preventDefault(); state.keys[k] = false; };
+        el.addEventListener('pointerdown', on);
+        el.addEventListener('pointerup', off);
+        el.addEventListener('pointerleave', off);
+        el.addEventListener('pointercancel', off);
+      }
+      bindPad('btnLeft', 'left');
+      bindPad('btnRight', 'right');
+      bindPad('btnUp', 'up');
+      bindPad('btnDown', 'down');
+      document.getElementById('btnDash').addEventListener('click', triggerDash);
+
+      pickGirl.addEventListener('click', () => {
+        ensureAudio();
+        state.gender = 'girl';
+        pickGirl.classList.add('selected');
+        pickBoy.classList.remove('selected');
+        updateHUD();
+      });
+      pickBoy.addEventListener('click', () => {
+        ensureAudio();
+        state.gender = 'boy';
+        pickBoy.classList.add('selected');
+        pickGirl.classList.remove('selected');
+        updateHUD();
+      });
+
+      btnStart.addEventListener('click', () => {
+        ensureAudio();
+        state.started = true;
+        introOverlay.classList.add('hidden');
+        updateHUD();
+      });
+
+      btnCharSwitch.addEventListener('click', () => {
+        introOverlay.classList.remove('hidden');
+      });
+
+      btnReset.addEventListener('click', () => {
+        ensureAudio();
+        resetGame();
+      });
+
+      btnSkills.addEventListener('click', () => {
+        ensureAudio();
+        state.started = true;
+        introOverlay.classList.add('hidden');
+        openSkillsModal();
+      });
+
+      btnKeepExploring.addEventListener('click', closeModal);
+
+      btnVisitPage.addEventListener('click', () => {
+        const loc = state.activeLocation;
+        if (LIVE_NAV && loc && PAGE_URLS[loc.id]) {
+          window.location.href = PAGE_URLS[loc.id];
+        } else if (loc) {
+          statusLine.textContent = 'Ready to open ' + PAGE_URLS[loc.id] + ' (set LIVE_NAV = true on your live site)!';
+          closeModal();
+        } else {
+          closeModal();
+        }
+      });
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          state.started = true;
+          introOverlay.classList.add('hidden');
+          const id = btn.getAttribute('data-jump');
+          const loc = LOCATIONS.find((l) => l.id === id);
+          if (loc) openLocationModal(loc);
+        });
+      });
+
+      btnMute.addEventListener('click', () => {
+        muted = !muted;
+        btnMute.textContent = muted ? 'Sound: Off' : 'Sound: On';
+        btnMute.classList.toggle('active', muted);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        drawPreviews();
+        updateHUD();
+        resizeCanvas();
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
