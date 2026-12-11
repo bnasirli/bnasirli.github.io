@@ -22,6 +22,9 @@ h2{font-size:32px}h3{font-size:24px}
 .hero .scr{animation-delay:.5s}
 .hero+main>p{animation-delay:.7s}
 @media(prefers-reduced-motion:reduce){.hero .top span:nth-child(2),.hero h1,.hero .scr,.hero+main>p{opacity:1;transform:none;animation:none}}
+@keyframes page-headline-fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+header.p.cre>h2.u{opacity:0;animation:page-headline-fade-up .6s ease-out both}
+@media(prefers-reduced-motion:reduce){header.p.cre>h2.u{opacity:1;transform:none;animation:none}}
 .cut{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:78%;max-width:70%;object-fit:contain;z-index:2}
 .cut.arch{width:240px;height:300px;object-fit:cover;object-position:center 20%;border-radius:120px 120px 0 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
