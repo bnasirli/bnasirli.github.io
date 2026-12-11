@@ -1,20 +1,2 @@
-(function () {
-  function markMissing(img) {
-    var photo = img.closest(".project-photo");
-    if (!photo) {
-      return;
-    }
-    photo.classList.add("is-missing");
-    img.alt = "";
-  }
-
-  document.querySelectorAll(".project-photo img").forEach(function (img) {
-    if (img.complete && img.naturalWidth === 0) {
-      markMissing(img);
-      return;
-    }
-    img.addEventListener("error", function () {
-      markMissing(img);
-    });
-  });
-})();
+var page=location.pathname.split('/').pop()||'index.html';
+document.querySelectorAll('nav a[href]').forEach(function(a){if(a.getAttribute('href')===page)a.classList.add('on')});
