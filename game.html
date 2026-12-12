@@ -346,7 +346,7 @@
       width: 64px;
       height: 64px;
       display: block;
-      image-rendering: auto;
+      image-rendering: pixelated;
     }
 
     .char-title {
@@ -1251,122 +1251,197 @@
 
       function drawCharacter(c, cx, cy, gender, walkPhase, scale, facing, moving) {
         c.save();
-        c.translate(cx, cy);
+        c.translate(Math.round(cx), Math.round(cy));
         c.scale(scale || 1, scale || 1);
         c.imageSmoothingEnabled = false;
         const girl = gender === 'girl';
         const sideView = facing === 'left' || facing === 'right';
         const backView = facing === 'up';
-        if (facing === 'left') c.scale(-1, 1);
-        const bob = moving ? Math.round(Math.sin(walkPhase * 2)) : 0;
-        const stride = moving ? Math.round(Math.sin(walkPhase) * 2) : 0;
-        const ink = '#5D300E';
+        const ink = '#2b1a10';
         const skin = '#E2AF88';
-        const hair = girl ? '#241811' : '#B87532';
-        const hairLight = girl ? '#4A3A31' : '#FAC977';
-        const jacket = girl ? '#D24558' : '#61A07D';
-        const jacketLight = girl ? '#FDA6AB' : '#C6E9C8';
-        const shirt = '#FFF2D3';
-        const bodyX = sideView ? -6 : -8;
-        const bodyWidth = sideView ? 12 : 16;
-        const pixel = (x, y, w, h, color) => {
+        const skinLight = '#F5D0A7';
+        const skinShade = '#C9845D';
+        const hair = girl ? '#38271F' : '#B87532';
+        const hairLight = girl ? '#704A35' : '#FAC977';
+        const hairShade = girl ? '#241811' : '#8D5426';
+        const jacket = girl ? '#C64E5B' : '#39736A';
+        const jacketLight = girl ? '#E77B7E' : '#77AD8E';
+        const jacketShade = girl ? '#873B49' : '#28534F';
+        const trousers = girl ? '#4C3547' : '#3D5852';
+        const boot = '#50372B';
+        const cream = '#FFF2D3';
+        const frame = moving
+          ? Math.floor((walkPhase % (Math.PI * 2)) / (Math.PI * 2 / 3))
+          : 1;
+        const step = frame - 1;
+        const bob = moving && frame === 1 ? -1 : 0;
+        const tile = (x, y, w, h, color) => {
           c.fillStyle = color;
-          c.fillRect(x, y, w, h);
+          c.fillRect(x * 2, y * 2, w * 2, h * 2);
         };
+        const pixel = (x, y, color) => {
+          c.fillStyle = color;
+          c.fillRect(x, y, 1, 1);
+        };
+        const facingTile = (dir, x, y, w, h, color) =>
+          tile(dir > 0 ? x : -x - w, y, w, h, color);
 
-        pixel(-8, 18, 16, 3, 'rgba(93, 48, 14, .28)');
+        c.fillStyle = 'rgba(43, 26, 16, 0.22)';
+        c.beginPath();
+        c.ellipse(0, 2, 10, 2.5, 0, 0, Math.PI * 2);
+        c.fill();
 
         if (sideView) {
-          pixel(-4 + stride, 3 + bob, 5, 12, ink);
-          pixel(1 - stride, 3 + bob, 5, 12, ink);
-          pixel(-4 + stride, 13 + bob, 7, 5, ink);
-          pixel(1 - stride, 13 + bob, 7, 5, ink);
-        } else {
-          pixel(-6, 3 + bob + stride, 5, 12, ink);
-          pixel(1, 3 + bob - stride, 5, 12, ink);
-          pixel(-7, 13 + bob + stride, 7, 5, ink);
-          pixel(0, 13 + bob - stride, 7, 5, ink);
-        }
-        pixel(-5, 4 + bob, 3, 9, girl ? '#8D5426' : '#61A07D');
-        pixel(2, 4 + bob, 3, 9, girl ? '#8D5426' : '#61A07D');
-        pixel(-8, -15 + bob, bodyWidth, 19, ink);
-        pixel(bodyX + 2, -14 + bob, bodyWidth - 4, 15, jacket);
-        pixel(bodyX + 2, -14 + bob, bodyWidth - 4, 3, jacketLight);
-        if (backView) {
-          pixel(bodyX + 4, -10 + bob, bodyWidth - 8, 10, girl ? '#FDA6AB' : '#5D300E');
-          pixel(bodyX + 1, -11 + bob, 3, 11, shirt);
-          pixel(bodyX + bodyWidth - 4, -11 + bob, 3, 11, shirt);
-        } else if (!sideView) {
-          pixel(-2, -12 + bob, 4, 12, shirt);
-          pixel(-7, -2 + bob, 14, 3, ink);
-          pixel(-1, -2 + bob, 2, 3, '#FAC977');
-        } else {
-          pixel(-1, -12 + bob, 3, 12, shirt);
-          pixel(-6, -2 + bob, 12, 3, ink);
-        }
-
-        const armOffset = moving ? Math.round(Math.sin(walkPhase + Math.PI) * 2) : 0;
-        pixel(bodyX - 2, -12 + bob - armOffset, 3, 11, ink);
-        pixel(bodyX - 1, -11 + bob - armOffset, 2, 8, jacket);
-        pixel(bodyX - 1, -3 + bob - armOffset, 2, 3, skin);
-        if (!sideView) {
-          pixel(bodyX + bodyWidth - 1, -12 + bob + armOffset, 3, 11, ink);
-          pixel(bodyX + bodyWidth, -11 + bob + armOffset, 2, 8, jacket);
-          pixel(bodyX + bodyWidth, -3 + bob + armOffset, 2, 3, skin);
-        }
-
-        if (backView) {
-          pixel(-6, -30 + bob, 12, 13, hair);
-          pixel(-4, -32 + bob, 8, 3, hairLight);
-          pixel(-5, -19 + bob, 10, 5, girl ? hair : hairLight);
-          if (girl) {
-            pixel(-8, -27 + bob, 3, 18, hair);
-            pixel(5, -27 + bob, 3, 18, hair);
-            pixel(-7, -12 + bob, 2, 3, hairLight);
-            pixel(6, -12 + bob, 2, 3, hairLight);
-          } else {
-            pixel(-4, -18 + bob, 8, 2, hair);
+          const dir = facing === 'right' ? 1 : -1;
+          const legs = [
+            { x: -3 - step, y: frame === 0 ? -1 : 0 },
+            { x: 0 + step, y: frame === 2 ? -1 : 0 }
+          ];
+          for (const leg of legs) {
+            facingTile(dir, leg.x, -7 + leg.y, 3, 5, ink);
+            facingTile(dir, leg.x + 1, -6 + leg.y, 1, 3, trousers);
+            facingTile(dir, leg.x + 1, -3 + leg.y, 2, 1, jacketShade);
+            facingTile(dir, leg.x - 1, -2 + leg.y, 4, 2, ink);
+            facingTile(dir, leg.x, -1 + leg.y, 3, 1, boot);
+            facingTile(dir, leg.x + 1, -1 + leg.y, 1, 1, '#8D6950');
           }
-          pixel(-3, -28 + bob, 6, 2, hairLight);
-        } else if (sideView) {
-          pixel(-4, -28 + bob, 9, 12, skin);
-          pixel(-5, -30 + bob, 10, 5, hair);
-          pixel(-4, -32 + bob, 7, 3, hairLight);
-          pixel(5, -24 + bob, 2, 3, skin);
-          pixel(4, -25 + bob, 2, 2, ink);
+
+          facingTile(dir, -4, -12 + bob, 8, 7, ink);
+          facingTile(dir, -3, -11 + bob, 6, 5, jacket);
+          facingTile(dir, -3, -11 + bob, 2, 4, jacketShade);
+          facingTile(dir, 2, -11 + bob, 1, 3, jacketLight);
+          const armSwing = -step;
+          facingTile(dir, -2 + armSwing, -11 + bob, 3, 5, ink);
+          facingTile(dir, -1 + armSwing, -10 + bob, 1, 3, jacketLight);
+          facingTile(dir, -1 + armSwing, -6 + bob, 2, 1, skin);
+          facingTile(dir, -2, -11 + bob, 3, 1, cream);
+          facingTile(dir, -1, -9 + bob, 1, 3, girl ? '#FDA6AB' : '#D8E9CC');
+          facingTile(dir, -2, -5 + bob, 3, 2, ink);
+          facingTile(dir, -1, -4 + bob, 1, 1, skin);
+
+          facingTile(dir, -4, -18 + bob, 9, 9, ink);
+          facingTile(dir, -3, -16 + bob, 7, 6, skin);
+          facingTile(dir, -2, -15 + bob, 5, 4, skinLight);
+          facingTile(dir, -1, -11 + bob, 2, 1, skinShade);
+          facingTile(dir, -2, -13 + bob, 2, 2, ink);
+          facingTile(dir, -2, -13 + bob, 1, 2, cream);
+          facingTile(dir, -2, -13 + bob, 1, 1, '#356E4D');
+          facingTile(dir, -1, -14 + bob, 2, 1, hairShade);
+          facingTile(dir, -1, -10 + bob, 2, 1, '#7C3E37');
+          facingTile(dir, 4, -12 + bob, 2, 1, skinLight);
+          facingTile(dir, -2, -14 + bob, 1, 2, skinShade);
+
+          facingTile(dir, -5, -18 + bob, 10, 4, ink);
+          facingTile(dir, -4, -17 + bob, 8, 2, hair);
+          facingTile(dir, -4, -17 + bob, 4, 1, hairLight);
+          facingTile(dir, -5, -15 + bob, 3, 5, ink);
+          facingTile(dir, -4, -15 + bob, 2, girl ? 8 : 4, hair);
+          facingTile(dir, -4, -14 + bob, 1, 3, hairLight);
           if (girl) {
-            pixel(-6, -25 + bob, 3, 16, hair);
-            pixel(-7, -12 + bob, 3, 4, hairLight);
+            facingTile(dir, 0, -16 + bob, 4, 2, hair);
+            facingTile(dir, 2, -15 + bob, 2, 2, hairShade);
+            facingTile(dir, -6, -11 + bob, 2, 4, ink);
+            facingTile(dir, -5, -10 + bob, 1, 3, hairLight);
           } else {
-            pixel(-4, -20 + bob, 3, 3, hair);
+            facingTile(dir, 0, -16 + bob, 4, 2, hairShade);
+            facingTile(dir, 1, -16 + bob, 2, 1, hairLight);
           }
         } else {
-          pixel(-5, -29 + bob, 10, 13, skin);
-          pixel(-7, -31 + bob, 14, 6, hair);
-          pixel(-5, -33 + bob, 10, 3, hairLight);
-          pixel(-6, -27 + bob, 3, 10, hair);
-          pixel(3, -27 + bob, 3, 10, hair);
-          if (girl) {
-            pixel(-7, -20 + bob, 3, 14, hair);
-            pixel(4, -20 + bob, 3, 14, hair);
-            pixel(-6, -8 + bob, 2, 3, hairLight);
-            pixel(5, -8 + bob, 2, 3, hairLight);
-          } else {
-            pixel(-4, -24 + bob, 2, 2, ink);
-            pixel(2, -24 + bob, 2, 2, ink);
-            pixel(-1, -21 + bob, 2, 2, '#DFAE58');
-            pixel(-4, -19 + bob, 2, 1, '#D24558');
-            pixel(2, -19 + bob, 2, 1, '#D24558');
+          const legs = [
+            { x: -4 - step, y: frame === 0 ? -1 : 0 },
+            { x: 0 + step, y: frame === 2 ? -1 : 0 }
+          ];
+          for (const leg of legs) {
+            tile(leg.x, -7 + leg.y, 4, 5, ink);
+            tile(leg.x + 1, -6 + leg.y, 2, 3, trousers);
+            tile(leg.x + 1, -6 + leg.y, 1, 2, girl ? '#735267' : '#5D786D');
+            tile(leg.x, -2 + leg.y, 4, 2, ink);
+            tile(leg.x + 1, -1 + leg.y, 2, 1, boot);
+            tile(leg.x + 2, -1 + leg.y, 1, 1, '#8D6950');
           }
-        }
 
-        if (girl && !backView) {
-          pixel(-2, -23 + bob, 2, 2, '#61A07D');
-          pixel(2, -23 + bob, 2, 2, '#61A07D');
-        }
-        if (!girl && backView) {
-          pixel(-2, -8 + bob, 4, 5, '#D24558');
-          pixel(-1, -7 + bob, 2, 3, '#FDA6AB');
+          tile(-6, -12 + bob, 12, 7, ink);
+          tile(-5, -11 + bob, 10, 5, jacket);
+          tile(-5, -11 + bob, 2, 4, jacketShade);
+          tile(3, -11 + bob, 2, 4, jacketLight);
+          tile(-8, -12 + bob + step, 3, 6, ink);
+          tile(-7, -11 + bob + step, 1, 4, jacketLight);
+          tile(-7, -6 + bob + step, 2, 1, skin);
+          tile(5, -12 + bob - step, 3, 6, ink);
+          tile(6, -11 + bob - step, 1, 4, jacket);
+          tile(6, -6 + bob - step, 2, 1, skin);
+
+          if (girl) {
+            tile(-3, -12 + bob, 6, 2, cream);
+            tile(-1, -11 + bob, 2, 3, '#FDA6AB');
+            tile(-4, -8 + bob, 8, 1, ink);
+            tile(-1, -8 + bob, 2, 1, '#FAC977');
+          } else {
+            tile(-3, -12 + bob, 6, 2, cream);
+            tile(-1, -11 + bob, 2, 3, '#2b1a10');
+            tile(-1, -10 + bob, 2, 1, '#D24558');
+            tile(-4, -8 + bob, 8, 1, ink);
+            tile(-1, -8 + bob, 2, 1, '#FAC977');
+          }
+
+          if (backView) {
+            tile(-5, -18 + bob, 10, 9, ink);
+            tile(-4, -17 + bob, 8, 7, hair);
+            tile(-3, -17 + bob, 3, 1, hairLight);
+            if (girl) {
+              tile(-6, -16 + bob, 3, 9, ink);
+              tile(3, -16 + bob, 3, 9, ink);
+              tile(-5, -15 + bob, 2, 7, hair);
+              tile(4, -15 + bob, 2, 7, hair);
+              tile(-5, -9 + bob, 1, 2, hairLight);
+              tile(4, -10 + bob, 1, 2, hairLight);
+              tile(-2, -10 + bob, 4, 2, hairShade);
+              tile(-1, -9 + bob, 2, 1, hairLight);
+            } else {
+              tile(-4, -12 + bob, 8, 2, hairShade);
+              tile(1, -15 + bob, 2, 1, hairLight);
+            }
+          } else {
+            tile(-6, -17 + bob, 12, 8, ink);
+            tile(-5, -16 + bob, 10, 6, skin);
+            tile(-4, -15 + bob, 8, 4, skinLight);
+            tile(-3, -14 + bob, 2, 1, hairShade);
+            tile(1, -14 + bob, 2, 1, hairShade);
+            tile(-3, -13 + bob, 2, 2, ink);
+            tile(1, -13 + bob, 2, 2, ink);
+            tile(-3, -13 + bob, 2, 2, cream);
+            tile(1, -13 + bob, 2, 2, cream);
+            tile(-2, -13 + bob, 1, 2, '#356E4D');
+            tile(2, -13 + bob, 1, 2, '#356E4D');
+            pixel(-4, -25 + bob * 2, '#FFF9EF');
+            pixel(2, -25 + bob * 2, '#FFF9EF');
+            tile(-1, -11 + bob, 1, 1, skinShade);
+            tile(-1, -10 + bob, 2, 1, '#7C3E37');
+
+            tile(-6, -18 + bob, 12, 4, ink);
+            tile(-5, -18 + bob, 10, 3, hair);
+            tile(-4, -18 + bob, 4, 1, hairLight);
+            tile(-6, -15 + bob, 2, 5, ink);
+            tile(4, -15 + bob, 2, 5, ink);
+            tile(-5, -14 + bob, 1, 3, hairLight);
+            if (girl) {
+              tile(-5, -15 + bob, 3, 2, hair);
+              tile(-1, -15 + bob, 2, 1, hair);
+              tile(2, -15 + bob, 3, 2, hair);
+              tile(-7, -14 + bob, 2, 7, ink);
+              tile(5, -14 + bob, 2, 7, ink);
+              tile(-6, -13 + bob, 1, 5, hair);
+              tile(6, -13 + bob, 1, 5, hair);
+              tile(-6, -9 + bob, 1, 2, hairLight);
+              tile(6, -10 + bob, 1, 2, hairLight);
+            } else {
+              tile(-4, -15 + bob, 3, 2, hairShade);
+              tile(-1, -16 + bob, 3, 2, hair);
+              tile(2, -15 + bob, 2, 1, hairLight);
+              tile(-5, -14 + bob, 2, 2, hair);
+              tile(4, -14 + bob, 2, 2, hair);
+            }
+          }
         }
         c.restore();
       }
@@ -1374,12 +1449,12 @@
       function drawPreviews() {
         const gCtx = document.getElementById('prevGirl').getContext('2d');
         const bCtx = document.getElementById('prevBoy').getContext('2d');
-        gCtx.imageSmoothingEnabled = true;
-        bCtx.imageSmoothingEnabled = true;
+        gCtx.imageSmoothingEnabled = false;
+        bCtx.imageSmoothingEnabled = false;
         gCtx.clearRect(0, 0, 64, 64);
         bCtx.clearRect(0, 0, 64, 64);
-        drawCharacter(gCtx, 32, 44, 'girl', 0, 0.95, 'down', false);
-        drawCharacter(bCtx, 32, 44, 'boy', 0, 0.95, 'down', false);
+        drawCharacter(gCtx, 32, 44, 'girl', 0, 1, 'down', false);
+        drawCharacter(bCtx, 32, 44, 'boy', 0, 1, 'down', false);
       }
 
       function drawTent(loc, visited) {
@@ -2154,7 +2229,7 @@
 
         // Player
         if (state.invuln <= 0 || Math.floor(state.invuln * 12) % 2 === 0) {
-          drawCharacter(ctx, state.player.x, state.player.y, state.gender, state.walkPhase, 1.2, state.facing, state.walking);
+          drawCharacter(ctx, state.player.x, state.player.y, state.gender, state.walkPhase, 1, state.facing, state.walking);
         }
 
         for (const pt of state.particles) {
