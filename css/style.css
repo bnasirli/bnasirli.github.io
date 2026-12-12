@@ -12,13 +12,11 @@ nav a.on,nav a:hover{border-color:var(--gre)}
 h1,h2.u{font:800 clamp(30px,6vw,56px)/1.05 Unbounded,sans-serif;letter-spacing:-1px;margin:0 0 14px}
 h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.15;margin:0 0 8px}
 h2{font-size:32px}h3{font-size:24px}
-.hero{container-type:inline-size;display:grid;gap:24px}
-.hero-heading{min-width:0;width:100%}
-.hero-heading .top{width:100%}
-.hero h1{font-size:clamp(24px,10cqw,112px);white-space:nowrap;overflow-wrap:normal;margin:18px 0 0;line-height:.95}
-.hero-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,45%);align-items:center;gap:32px;min-width:0}
-.hero-copy{min-width:0;align-self:center}
-.scr{font:400 clamp(34px,5vw,64px) 'Pinyon Script',cursive;color:var(--mau);text-align:left;margin:0;overflow-wrap:anywhere}
+.hero{position:relative;container-type:inline-size;min-height:620px;height:min(68vh,720px);overflow:hidden;border-radius:8px;background:#1f130c url('../assets/images/hbl.jpg') center/cover no-repeat}
+.hero .top{position:absolute;z-index:4;top:28px;left:28px;right:28px;color:var(--cre);text-shadow:0 1px 8px rgba(31,19,12,.7)}
+.hero h1{position:absolute;z-index:1;left:28px;right:28px;top:50%;transform:translateY(-50%);font-size:clamp(42px,13.5cqw,150px);line-height:.85;white-space:nowrap;text-align:center;color:var(--cre);margin:0;overflow-wrap:normal}
+.scr{position:absolute;z-index:3;left:28px;bottom:58px;font:400 clamp(34px,6vw,64px) 'Pinyon Script',cursive;color:var(--gre);text-align:left;margin:0;text-shadow:0 2px 12px rgba(31,19,12,.8)}
+.hero-meta{position:absolute;z-index:3;left:28px;right:28px;bottom:18px;display:flex;justify-content:space-between;gap:12px;color:var(--gre);font-size:10px;letter-spacing:2px;font-weight:700;text-shadow:0 1px 8px rgba(31,19,12,.8)}
 @keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .hero .top span:nth-child(2),.hero h1,.hero .scr,.hero+main>p{opacity:0;animation:fade-up 1s ease-out both}
 .hero .top span:nth-child(2){animation-delay:.1s}
@@ -29,9 +27,8 @@ h2{font-size:32px}h3{font-size:24px}
 @keyframes page-headline-fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 header.p.cre>h2.u{opacity:0;animation:page-headline-fade-up .6s ease-out both}
 @media(prefers-reduced-motion:reduce){header.p.cre>h2.u{opacity:1;transform:none;animation:none}}
-.hero-photo{display:flex;justify-content:center;align-self:center;width:100%;min-width:0}
-.cut{display:block;width:100%;max-width:560px;aspect-ratio:3/4;height:auto;object-fit:contain;object-position:center 20%}
-.cut.arch{width:100%;max-width:560px;aspect-ratio:3/4;height:auto;object-fit:cover;object-position:center 20%;border-radius:120px 120px 0 0}
+.cut{position:absolute;z-index:2;left:50%;bottom:0;transform:translateX(-50%);height:90%;max-width:72%;width:auto;object-fit:contain;object-position:center 20%}
+.cut.arch{height:90%;max-width:72%;width:auto;object-fit:cover;object-position:center 20%;border-radius:120px 120px 0 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{display:inline-block;background:var(--esp);color:var(--wht);padding:8px 18px;border-radius:6px;text-decoration:none;font-weight:500;margin:8px 8px 0 0}
 .btn.l{background:transparent;border:2px solid var(--esp);color:var(--esp)}
@@ -44,5 +41,5 @@ ul{margin:0;padding-left:20px}
 .ft a{color:var(--wht);display:flex}
 .ft svg{width:26px;height:26px;fill:currentColor}
 a:focus-visible{outline:3px solid var(--mau);outline-offset:2px}
-@media(max-width:899px){.hero-content{grid-template-columns:1fr;gap:24px}.hero-copy{width:100%}.scr{text-align:left}.hero-photo{justify-self:center}.cut,.cut.arch{max-width:360px}}
-@media(max-width:720px){.grid2,.proj{grid-template-columns:1fr}.p{padding:20px}.top{font-size:10px;letter-spacing:1px}.scr{font-size:clamp(30px,10vw,48px)}}
+@media(max-width:899px){.hero{min-height:560px;height:min(72vh,620px)}.hero h1{left:20px;right:20px;font-size:clamp(42px,13.5cqw,110px)}.hero .top{top:20px;left:20px;right:20px}.scr{left:20px;bottom:52px;font-size:clamp(30px,8vw,48px)}.hero-meta{left:20px;right:20px;bottom:14px;font-size:8px}.cut,.cut.arch{height:82%;max-width:68%}}
+@media(max-width:720px){.grid2,.proj{grid-template-columns:1fr}.p{padding:20px}.hero{min-height:520px;height:520px}.hero h1{font-size:clamp(42px,13.5cqw,72px)}.hero-meta{letter-spacing:1px}.scr{font-size:clamp(30px,10vw,44px)}}
