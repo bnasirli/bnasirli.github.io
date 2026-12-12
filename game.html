@@ -481,7 +481,7 @@
 
     <section class="hud" aria-label="Map stats">
       <div class="stat"><span class="stat-label">Player</span><span id="playerVal" class="stat-val">Girl</span></div>
-      <div class="stat"><span class="stat-label">🍔 Burgers (Skills)</span><span id="burgerVal" class="stat-val">0 / 21</span></div>
+      <div class="stat"><span class="stat-label">🍔 Burgers (Skills)</span><span id="burgerVal" class="stat-val">0 / 11</span></div>
       <div class="stat"><span class="stat-label">Cottages Visited</span><span id="placesVal" class="stat-val">0 / 5</span></div>
       <div class="stat"><span class="stat-label">Dash (Shift)</span><span id="dashVal" class="stat-val">READY</span></div>
       <div class="stat"><span class="stat-label">Energy</span><span id="livesVal" class="stat-val">♥♥♥</span></div>
@@ -560,27 +560,17 @@
       };
 
       const BURGER_SKILLS = [
-        { x: 360, y: 400, skill: 'Python', kind: 'Technical', detail: 'Technical & software programming fundamentals' },
-        { x: 600, y: 530, skill: 'HTML', kind: 'Technical', detail: 'Building & structuring personal portfolio web pages' },
-        { x: 840, y: 400, skill: 'Microsoft Excel', kind: 'Software', detail: 'Spreadsheets, data organization & calculations' },
-        { x: 600, y: 210, skill: 'Microsoft PowerPoint', kind: 'Software', detail: 'Structured presentations & slide design' },
-        { x: 400, y: 210, skill: 'Azerbaijani', kind: 'Language', detail: 'Native fluency' },
-        { x: 800, y: 210, skill: 'English', kind: 'Language', detail: 'Proficient — Duolingo English Test Certificate (Score: 135)' },
-        { x: 250, y: 550, skill: 'Russian', kind: 'Language', detail: 'Upper-Intermediate proficiency' },
-        { x: 950, y: 550, skill: 'Teamwork, Reliability & Punctuality', kind: 'Work Ethic', detail: 'Collaborative group work & consistent follow-through' },
-        { x: 470, y: 210, category: 'Skill', skill: 'Skill: Python', kind: 'Skill', detail: 'Skill: Python' },
-        { x: 720, y: 210, category: 'Skill', skill: 'Skill: HTML', kind: 'Skill', detail: 'Skill: HTML' },
-        { x: 330, y: 400, category: 'Skill', skill: 'Skill: Microsoft Excel', kind: 'Skill', detail: 'Skill: Microsoft Excel' },
-        { x: 690, y: 400, category: 'Skill', skill: 'Skill: Microsoft PowerPoint', kind: 'Skill', detail: 'Skill: Microsoft PowerPoint' },
-        { x: 470, y: 610, category: 'Strength', skill: 'Strength: Teamwork', kind: 'Strength', detail: 'Strength: Teamwork' },
-        { x: 720, y: 610, category: 'Strength', skill: 'Strength: Reliability', kind: 'Strength', detail: 'Strength: Reliability' },
-        { x: 1050, y: 400, category: 'Strength', skill: 'Strength: Punctuality', kind: 'Strength', detail: 'Strength: Punctuality' },
-        { x: 300, y: 315, category: 'Language', skill: 'Language: Azerbaijani (Native)', kind: 'Language', detail: 'Language: Azerbaijani (Native)' },
-        { x: 900, y: 315, category: 'Language', skill: 'Language: English (Proficient)', kind: 'Language', detail: 'Language: English (Proficient)' },
-        { x: 300, y: 495, category: 'Language', skill: 'Language: Russian (Upper-Intermediate)', kind: 'Language', detail: 'Language: Russian (Upper-Intermediate)' },
-        { x: 900, y: 495, category: 'Language', skill: 'Duolingo English Test score: 135', kind: 'Language', detail: 'Duolingo English Test score: 135' },
-        { x: 430, y: 550, category: 'Exam', skill: 'State Examination Center, Graduation Exam score: 297.5 out of 300', kind: 'Exam', detail: 'State Examination Center, Graduation Exam score: 297.5 out of 300' },
-        { x: 770, y: 550, category: 'Exam', skill: 'State Examination Center, Block Exam score: 383.0 out of 400', kind: 'Exam', detail: 'State Examination Center, Block Exam score: 383.0 out of 400' }
+        { x: 330, y: 210, skill: 'Skill: Python', kind: 'Accomplishment', detail: 'Skill: Python' },
+        { x: 470, y: 210, skill: 'Skill: HTML', kind: 'Accomplishment', detail: 'Skill: HTML' },
+        { x: 630, y: 210, skill: 'Skill: Git and GitHub (version control and hosting this website on GitHub Pages)', kind: 'Accomplishment', detail: 'Skill: Git and GitHub (version control and hosting this website on GitHub Pages)' },
+        { x: 830, y: 210, skill: 'Skill: Microsoft Excel and Microsoft PowerPoint', kind: 'Accomplishment', detail: 'Skill: Microsoft Excel and Microsoft PowerPoint' },
+        { x: 300, y: 400, skill: 'Strengths: Teamwork, Reliability, Punctuality', kind: 'Accomplishment', detail: 'Strengths: Teamwork, Reliability, Punctuality' },
+        { x: 500, y: 400, skill: 'Language: Azerbaijani (Native)', kind: 'Accomplishment', detail: 'Language: Azerbaijani (Native)' },
+        { x: 850, y: 400, skill: 'Language: English (Proficient)', kind: 'Accomplishment', detail: 'Language: English (Proficient)' },
+        { x: 330, y: 610, skill: 'Language: Russian (Upper-Intermediate)', kind: 'Accomplishment', detail: 'Language: Russian (Upper-Intermediate)' },
+        { x: 650, y: 610, skill: 'Duolingo English Test score: 135', kind: 'Accomplishment', detail: 'Duolingo English Test score: 135' },
+        { x: 820, y: 610, skill: 'State Examination Center, Graduation Exam score: 297.5 out of 300', kind: 'Accomplishment', detail: 'State Examination Center, Graduation Exam score: 297.5 out of 300' },
+        { x: 1090, y: 610, skill: 'State Examination Center, Block Exam score: 383.0 out of 400', kind: 'Accomplishment', detail: 'State Examination Center, Block Exam score: 383.0 out of 400' }
       ];
 
       // All 5 destinations styled as pixel-art ivy cottages inspired by reference
@@ -1006,15 +996,15 @@
         ctx.fillText((visited ? '✓ ' : '') + loc.label, loc.x, by + h + 21);
       }
 
-      function drawBurger(x, y, bob, category) {
+      function drawBurger(x, y, bob) {
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y + bob));
         px(ctx, -10, 8, 20, 3, 'rgba(0,0,0,0.2)');
         px(ctx, -10, 3, 20, 5, '#d99b43');
         px(ctx, -11, 0, 22, 3, '#4c9a45');
-        px(ctx, -10, -4, 20, 4, category === 'Exam' ? '#9e2a2b' : category === 'Language' ? '#7b587d' : category === 'Strength' ? '#3d7a55' : category === 'Skill' ? '#33658a' : '#5c2c16');
-        px(ctx, -10, -9, 20, 5, category === 'Exam' ? '#c63d33' : category === 'Language' ? '#b394bd' : category === 'Strength' ? '#68a35a' : category === 'Skill' ? '#6aa5c9' : '#e5a94c');
-        px(ctx, -7, -11, 14, 3, category === 'Exam' ? '#c63d33' : category === 'Language' ? '#b394bd' : category === 'Strength' ? '#68a35a' : category === 'Skill' ? '#6aa5c9' : '#e5a94c');
+        px(ctx, -10, -4, 20, 4, '#5c2c16');
+        px(ctx, -10, -9, 20, 5, '#e5a94c');
+        px(ctx, -7, -11, 14, 3, '#e5a94c');
         px(ctx, -4, -9, 2, 2, '#fff8e8');
         px(ctx, 3, -9, 2, 2, '#fff8e8');
         ctx.restore();
@@ -1241,7 +1231,7 @@
             if (bannerTimer) clearTimeout(bannerTimer);
             bannerTimer = setTimeout(() => {
               pixelBanner.classList.remove('show');
-              skillToastName.textContent = b.category ? b.category.toUpperCase() : '🍔 ' + b.kind.toUpperCase();
+              skillToastName.textContent = '🍔 ACCOMPLISHMENT UNLOCKED';
               skillToastDetail.textContent = b.detail;
               skillToast.classList.add('show');
               statusLine.textContent = b.kind + ' (' + b.skill + ') unlocked — keep exploring!';
@@ -1401,7 +1391,7 @@
         const tNow = performance.now() / 320;
         for (const b of state.burgers) {
           if (b.eaten) continue;
-          drawBurger(b.x, b.y, Math.sin(tNow + b.id) * 3, b.category);
+          drawBurger(b.x, b.y, Math.sin(tNow + b.id) * 3);
         }
 
         // Cars & Scooters
