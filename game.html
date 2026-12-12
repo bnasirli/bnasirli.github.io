@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BN Town Map | Pixel Portfolio Adventure</title>
+  <title>Treasure Island | Burlakhatun Nasirli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Unbounded:wght@700;800&family=Pinyon+Script&family=Cormorant+Garamond:wght@600;700&family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -95,6 +95,7 @@
       display: inline-flex;
       align-items: center;
       color: #E8E3DA;
+      margin-left: auto;
     }
     .nav-gh:hover { color: #C4B8AB; }
     .nav-gh svg { width: 22px; height: 22px; fill: currentColor; }
@@ -182,14 +183,47 @@
       position: relative;
       width: 100%;
       height: 440px;
-      border-radius: 4px;
+      border-radius: 12px;
       overflow: hidden;
-      border: 2px solid var(--bg-dark);
-      background: #9ec07c;
+      border: 3px solid #5b3928;
+      background: #477d87;
+      box-shadow: inset 0 0 0 4px #d4ae70, 0 5px 0 #382315;
       touch-action: none;
       user-select: none;
       cursor: pointer;
     }
+
+    .canvas-wrap::before,
+    .canvas-wrap::after {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      top: -2px;
+      bottom: -2px;
+      width: 20px;
+      border: 2px solid #654027;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #71472b 0%, #c39456 28%, #edd29a 55%, #a66c3b 80%, #623a24 100%);
+      box-shadow: 0 0 7px rgba(31, 19, 12, .5);
+      pointer-events: none;
+    }
+
+    .canvas-wrap::before { left: -1px; }
+    .canvas-wrap::after { right: -1px; transform: scaleX(-1); }
+
+    .scroll-roller {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      height: 12px;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(180deg, #71472b 0%, #c39456 30%, #edd29a 55%, #a66c3b 80%, #623a24 100%);
+      border: 2px solid #654027;
+      box-shadow: 0 0 7px rgba(31, 19, 12, .5);
+    }
+    .scroll-roller.top { top: -1px; }
+    .scroll-roller.bottom { bottom: -1px; }
 
     #mapCanvas {
       display: block;
@@ -481,14 +515,14 @@
     <nav class="nav">
       <div class="brand">
         <span>BN</span>
-        <span class="brand-sub">PIXEL TOWN MAP</span>
+        <span class="brand-sub">TREASURE ISLAND MAP</span>
       </div>
       <div class="nav-actions">
         <a class="nav-btn" href="index.html">Back to Portfolio</a>
         <button class="nav-btn" data-jump="home" type="button">Home</button>
         <button class="nav-btn" data-jump="about" type="button">About</button>
         <button class="nav-btn" data-jump="projects" type="button">Projects</button>
-        <button id="btnSkills" class="nav-btn" type="button">Skills (0/7)</button>
+        <button id="btnSkills" class="nav-btn" type="button">Discoveries (0/11)</button>
         <button id="btnCharSwitch" class="nav-btn" type="button">Character</button>
         <button id="btnReset" class="nav-btn" type="button">Reset</button>
         <button id="btnMute" class="nav-btn" type="button">Sound: On</button>
@@ -498,19 +532,19 @@
 
     <header class="hero">
       <div class="hero-top">
-        <span>EXPLORE THE TOWN · DODGE TRAFFIC · EAT BURGERS FOR SKILLS</span>
+        <span>CHART THE ISLAND · FOLLOW THE TRAIL · FIND THE SEASHELLS</span>
         <span>BURLAKHATUN NASIRLI</span>
       </div>
       <div class="hero-row">
-        <h1>PORTFOLIO MAP</h1>
-        <div class="hero-script">explore &amp; discover</div>
+        <h1>TREASURE ISLAND</h1>
+        <div class="hero-script">follow the map</div>
       </div>
     </header>
 
     <section class="hud" aria-label="Map stats">
-      <div class="stat"><span class="stat-label">Player</span><span id="playerVal" class="stat-val">Girl</span></div>
-      <div class="stat"><span class="stat-label">🍔 Burgers (Skills)</span><span id="burgerVal" class="stat-val">0 / 11</span></div>
-      <div class="stat"><span class="stat-label">Cottages Visited</span><span id="placesVal" class="stat-val">0 / 5</span></div>
+      <div class="stat"><span class="stat-label">Explorer</span><span id="playerVal" class="stat-val">Scout</span></div>
+      <div class="stat"><span class="stat-label">🐚 Seashells (Skills)</span><span id="shellVal" class="stat-val">0 / 11</span></div>
+      <div class="stat"><span class="stat-label">Outposts Found</span><span id="placesVal" class="stat-val">0 / 5</span></div>
       <div class="stat"><span class="stat-label">Dash (Shift)</span><span id="dashVal" class="stat-val">READY</span></div>
       <div class="stat"><span class="stat-label">Energy</span><span id="livesVal" class="stat-val">♥♥♥</span></div>
     </section>
@@ -518,24 +552,26 @@
     <main class="stage-card">
       <div id="canvasWrap" class="canvas-wrap">
         <canvas id="mapCanvas"></canvas>
-        <div id="pixelBanner" class="pixel-banner">NEW SKILL UNLOCKED</div>
+        <div class="scroll-roller top" aria-hidden="true"></div>
+        <div class="scroll-roller bottom" aria-hidden="true"></div>
+        <div id="pixelBanner" class="pixel-banner">SEASHELL FOUND!</div>
 
         <!-- Character Select Modal -->
         <div id="introOverlay" class="overlay">
           <div class="modal">
-            <div class="modal-kicker">Welcome to BN Town</div>
-            <h2>Choose Your Character</h2>
-            <p>Walk the streets connecting <strong>Home</strong>, <strong>About</strong>, <strong>Projects</strong>, <strong>School No. 147</strong>, and <strong>ADA University</strong>. Dodge slow cars &amp; scooters and eat little burgers to unlock my skills &amp; languages!</p>
+            <div class="modal-kicker">A little map, a lot to discover</div>
+            <h2>Choose Your Explorer</h2>
+            <p>Follow the island trails to <strong>Home</strong>, <strong>About</strong>, <strong>Projects</strong>, <strong>School No. 147</strong>, and <strong>ADA University</strong>. Find all 11 seashells to uncover my skills, languages, and achievements.</p>
             <div class="char-grid">
               <button id="pickGirl" class="char-card selected" type="button">
                 <canvas id="prevGirl" class="char-preview" width="64" height="64"></canvas>
-                <span class="char-title">GIRL</span>
-                <span class="char-sub">Headphones · Red knit &amp; boots</span>
+                <span class="char-title">ISLAND SCOUT</span>
+                <span class="char-sub">Sunhat · Field satchel</span>
               </button>
               <button id="pickBoy" class="char-card" type="button">
                 <canvas id="prevBoy" class="char-preview" width="64" height="64"></canvas>
-                <span class="char-title">BOY</span>
-                <span class="char-sub">Curly hair · Black streetwear</span>
+                <span class="char-title">TREASURE SEEKER</span>
+                <span class="char-sub">Bandana · Explorer vest</span>
               </button>
             </div>
             <button id="btnStart" class="btn-primary" type="button">Start Exploring</button>
@@ -565,7 +601,7 @@
           <button id="btnRight" class="pad-btn" type="button" aria-label="Right">▶</button>
           <button id="btnDash" class="pad-btn dash" type="button">DASH</button>
         </div>
-        <div id="statusLine" class="status-line">Walk along the streets, eat 🍔 burgers, and visit any cottage to open its website details!</div>
+        <div id="statusLine" class="status-line">Use arrow keys, WASD, or tap the map. Find seashells and visit each landmark.</div>
       </div>
       <div id="skillToast" class="skill-toast"><span id="skillToastName" class="skill-toast-name"></span><span id="skillToastDetail" class="skill-toast-detail"></span></div>
     </main>
@@ -593,7 +629,7 @@
         ada: 'about.html#ada'
       };
 
-      const BURGER_SKILLS = [
+      const SHELL_SKILLS = [
         { x: 330, y: 210, skill: 'Skill: Python', kind: 'Accomplishment', detail: 'Skill: Python' },
         { x: 470, y: 210, skill: 'Skill: HTML', kind: 'Accomplishment', detail: 'Skill: HTML' },
         { x: 630, y: 210, skill: 'Skill: Git and GitHub (version control and hosting this website on GitHub Pages)', kind: 'Accomplishment', detail: 'Skill: Git and GitHub (version control and hosting this website on GitHub Pages)' },
@@ -607,7 +643,7 @@
         { x: 1090, y: 610, skill: 'State Examination Center, Block Exam score: 383.0 out of 400', kind: 'Accomplishment', detail: 'State Examination Center, Block Exam score: 383.0 out of 400' }
       ];
 
-      // All 5 destinations styled as pixel-art ivy cottages inspired by reference
+      // The five destinations remain the original live portfolio links.
       const LOCATIONS = [
         {
           id: 'home',
@@ -697,23 +733,40 @@
       ];
 
       const ROADS = [
-        [210, 210, 990, 210],
-        [210, 610, 990, 610],
-        [210, 210, 210, 610],
-        [990, 210, 990, 610],
-        [210, 400, 990, 400],
-        [600, 210, 600, 610],
-        [210, 210, 600, 400],
-        [990, 210, 600, 400],
-        [210, 610, 600, 400],
-        [990, 610, 600, 400]
+        [[90, 210], [210, 210], [360, 198], [480, 220], [600, 210], [770, 222], [990, 210], [1110, 224]],
+        [[120, 400], [210, 400], [320, 405], [430, 385], [600, 400], [780, 414], [990, 400], [1090, 388]],
+        [[120, 610], [210, 610], [360, 592], [600, 610], [800, 625], [990, 610], [1090, 620]],
+        [[210, 160], [210, 210], [200, 320], [218, 430], [210, 530], [210, 610], [210, 665]],
+        [[600, 155], [600, 210], [585, 310], [600, 400], [610, 470], [600, 530], [600, 610], [600, 660]],
+        [[990, 160], [990, 210], [1000, 310], [990, 400], [982, 470], [990, 530], [990, 610], [990, 665]],
+        [[210, 210], [310, 245], [430, 305], [520, 360], [600, 400]],
+        [[990, 210], [880, 245], [760, 315], [680, 360], [600, 400]],
+        [[210, 610], [200, 565], [210, 530], [265, 495], [400, 440], [600, 400]],
+        [[990, 610], [1000, 565], [990, 530], [935, 495], [800, 440], [600, 400]]
       ];
 
-      const TREES = [
+      const PALMS = [
         [90, 115], [420, 105], [780, 105], [1110, 115],
         [85, 400], [1115, 400], [90, 705], [440, 710], [760, 710], [1110, 705],
         [430, 315], [770, 315], [430, 495], [770, 495]
       ];
+
+      const ISLAND_SHORE = [
+        [600, 32], [830, 70], [1020, 150], [1145, 300], [1170, 430],
+        [1115, 610], [1000, 725], [815, 775], [600, 790], [370, 760],
+        [190, 680], [90, 555], [35, 410], [90, 255], [210, 135], [400, 65]
+      ];
+      const ISLAND_LAWN = [
+        [600, 82], [805, 112], [975, 180], [1090, 315], [1110, 425],
+        [1060, 575], [955, 675], [795, 725], [600, 742], [405, 720],
+        [235, 650], [145, 540], [95, 410], [145, 280], [245, 180], [410, 115]
+      ];
+      const BRIDGE_X = [210, 600, 990];
+      const ROCKS = [
+        [150, 340, 18], [1050, 330, 22], [390, 125, 16],
+        [810, 690, 18], [1100, 485, 28]
+      ];
+      const LAGOON = { x: 430, y: 325, rx: 42, ry: 25 };
 
       const WORLD_W = 1200;
       const WORLD_H = 800;
@@ -727,7 +780,7 @@
       const wrap = document.getElementById('canvasWrap');
 
       const playerVal = document.getElementById('playerVal');
-      const burgerVal = document.getElementById('burgerVal');
+      const shellVal = document.getElementById('shellVal');
       const placesVal = document.getElementById('placesVal');
       const dashVal = document.getElementById('dashVal');
       const livesVal = document.getElementById('livesVal');
@@ -780,14 +833,12 @@
         } catch (e) {}
       }
 
-      function createVehicles() {
+      function createCrabs() {
         return [
-          { kind: 'car', color: '#c63d33', x: 350, y: 210, vx: 78, vy: 0, minX: 300, maxX: 900, minY: 210, maxY: 210, r: 16 },
-          { kind: 'scooter', color: '#e69d2c', x: 820, y: 610, vx: -92, vy: 0, minX: 300, maxX: 900, minY: 610, maxY: 610, r: 12 },
-          { kind: 'car', color: '#33658a', x: 210, y: 340, vx: 0, vy: 72, minX: 210, maxX: 210, minY: 280, maxY: 540, r: 16 },
-          { kind: 'scooter', color: '#2b9384', x: 990, y: 490, vx: 0, vy: -88, minX: 990, maxX: 990, minY: 280, maxY: 540, r: 12 },
-          { kind: 'car', color: '#d97b29', x: 360, y: 400, vx: 70, vy: 0, minX: 255, maxX: 505, minY: 400, maxY: 400, r: 15 },
-          { kind: 'scooter', color: '#3d7a55', x: 840, y: 400, vx: -84, vy: 0, minX: 695, maxX: 945, minY: 400, maxY: 400, r: 12 }
+          { kind: 'crab', color: '#bd6047', x: 350, y: 400, vx: 42, vy: 0, minX: 285, maxX: 535, minY: 400, maxY: 400, r: 13 },
+          { kind: 'crab', color: '#bd6047', x: 850, y: 610, vx: -46, vy: 0, minX: 675, maxX: 930, minY: 610, maxY: 610, r: 13 },
+          { kind: 'crab', color: '#bd6047', x: 210, y: 340, vx: 0, vy: 34, minX: 210, maxX: 210, minY: 275, maxY: 380, r: 13 },
+          { kind: 'crab', color: '#bd6047', x: 990, y: 465, vx: 0, vy: -36, minX: 990, maxX: 990, minY: 415, maxY: 500, r: 13 }
         ];
       }
 
@@ -802,9 +853,9 @@
         invuln: 0,
         shake: 0,
         visited: {},
-        burgers: BURGER_SKILLS.map((b, i) => ({ ...b, id: i, eaten: false })),
-        vehicles: createVehicles(),
-        player: { x: 600, y: 500, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null },
+        shells: SHELL_SKILLS.map((shell, i) => ({ ...shell, id: i, collected: false })),
+        crabs: createCrabs(),
+        player: { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null },
         keys: { up: false, down: false, left: false, right: false },
         particles: [],
         popups: []
@@ -818,16 +869,16 @@
         state.invuln = 0;
         state.shake = 0;
         state.visited = {};
-        state.burgers.forEach((b) => { b.eaten = false; });
-        state.vehicles = createVehicles();
-        state.player = { x: 600, y: 500, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null };
+        state.shells.forEach((shell) => { shell.collected = false; });
+        state.crabs = createCrabs();
+        state.player = { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null };
         state.particles = [];
         state.popups = [];
         infoOverlay.classList.add('hidden');
         skillToast.classList.remove('show');
         pixelBanner.classList.remove('show');
         statusLine.style.display = '';
-        statusLine.textContent = 'Walk along the streets, eat 🍔 burgers, and visit any cottage to open its website details!';
+        statusLine.textContent = 'Use arrow keys, WASD, or tap the map. Find seashells and visit each landmark.';
         updateHUD();
       }
 
@@ -837,106 +888,90 @@
         c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
 
-      // Pixel-art Girl (headphones, wavy dark hair, red sweater, black skirt, combat boots)
-      // & Pixel-art Boy (curly dark hair, black streetwear jacket, silver chain, baggy jeans, white sneakers)
+      function riverYAt(x) {
+        return 530 + Math.sin(x / 135) * 15;
+      }
+
+      function pointInPolygon(x, y, polygon) {
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const a = polygon[i], b = polygon[j];
+          const crosses = (a[1] > y) !== (b[1] > y)
+            && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0];
+          if (crosses) inside = !inside;
+        }
+        return inside;
+      }
+
+      function isWalkable(x, y, radius = state.player.r) {
+        if (!pointInPolygon(x, y, ISLAND_SHORE)) return false;
+        for (let i = 0; i < 8; i++) {
+          const angle = (Math.PI * 2 * i) / 8;
+          if (!pointInPolygon(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, ISLAND_SHORE)) return false;
+        }
+
+        const onBridge = BRIDGE_X.some((bridgeX) => Math.abs(x - bridgeX) < 36);
+        if (!onBridge && x > 110 && x < 1110 && Math.abs(y - riverYAt(x)) < 22 + radius) return false;
+
+        const lagoonX = (x - LAGOON.x) / (LAGOON.rx + radius);
+        const lagoonY = (y - LAGOON.y) / (LAGOON.ry + radius);
+        if (lagoonX * lagoonX + lagoonY * lagoonY < 1) return false;
+
+        for (const [rockX, rockY, rockR] of ROCKS) {
+          if (Math.hypot(x - rockX, y - rockY) < rockR + radius) return false;
+        }
+        for (const [palmX, palmY] of PALMS) {
+          if (Math.hypot(x - palmX, y - palmY - 28) < 10 + radius) return false;
+        }
+        return true;
+      }
+
       function drawCharacter(c, cx, cy, gender, walkPhase, scale) {
         c.save();
         c.translate(Math.round(cx), Math.round(cy));
         c.scale(scale || 1, scale || 1);
         const bob = Math.round(Math.sin(walkPhase) * 1.5);
         const step = Math.round(Math.sin(walkPhase) * 2.5);
-
-        // Shadow
-        c.fillStyle = 'rgba(20, 25, 15, 0.25)';
+        c.fillStyle = 'rgba(36, 24, 17, 0.28)';
         c.fillRect(-9, 17, 18, 4);
+        px(c, -11, -1 + bob, 5, 11, '#8a5838');
+        px(c, 6, -1 + bob, 5, 11, '#8a5838');
+        px(c, -7, 7 + step * 0.35, 5, 8, '#59402f');
+        px(c, 2, 7 - step * 0.35, 5, 8, '#59402f');
+        px(c, -8, 14 + step * 0.35, 7, 4, '#38271e');
+        px(c, 2, 14 - step * 0.35, 7, 4, '#38271e');
+        px(c, -9, 13 + step * 0.35, 4, 1, '#d6bc8c');
+        px(c, 4, 13 - step * 0.35, 4, 1, '#d6bc8c');
+
+        px(c, -12, -18 + bob, 24, 17, '#2d201c');
+        px(c, -7, -22 + bob, 14, 6, '#2d201c');
+        px(c, -7, -14 + bob, 14, 10, '#e0b995');
+        px(c, -5, -10 + bob, 2, 2, '#241811');
+        px(c, 3, -10 + bob, 2, 2, '#241811');
+        px(c, -2, -6 + bob, 4, 1, '#9b6653');
 
         if (gender === 'girl') {
-          // Boots + legs
-          px(c, -6, 8 + step * 0.4, 4, 5, '#f2c7a5');
-          px(c, 2, 8 - step * 0.4, 4, 5, '#f2c7a5');
-          px(c, -7, 12 + step * 0.4, 5, 7, '#18181b');
-          px(c, 2, 12 - step * 0.4, 5, 7, '#18181b');
-          // Boot buckles
-          px(c, -7, 14 + step * 0.4, 2, 1, '#9ca3af');
-          px(c, 5, 14 - step * 0.4, 2, 1, '#9ca3af');
-
-          // Wavy dark hair (back)
-          px(c, -12, -16 + bob, 24, 22, '#1f1614');
-          px(c, -13, -10 + bob, 26, 13, '#2d201c');
-
-          // Black pleated skirt
-          px(c, -9, 4 + bob, 18, 6, '#141418');
-          px(c, -5, 4 + bob, 2, 6, '#27272e');
-          px(c, 3, 4 + bob, 2, 6, '#27272e');
-
-          // Red knit sweater + sleeves
-          px(c, -10, -4 + bob, 20, 9, '#a61c24');
-          px(c, -12, -3 + bob, 3, 8, '#8a141b');
-          px(c, 9, -3 + bob, 3, 8, '#8a141b');
-          // Silver necklace
-          px(c, -2, -4 + bob, 4, 2, '#d1d5db');
-          px(c, -1, -2 + bob, 2, 2, '#f3f4f6');
-
-          // Face
-          px(c, -7, -14 + bob, 14, 10, '#f5cfb0');
-          // Rosy cheeks
-          px(c, -6, -8 + bob, 2, 2, '#e8968a');
-          px(c, 4, -8 + bob, 2, 2, '#e8968a');
-          // Eyes
-          px(c, -5, -10 + bob, 3, 3, '#1f1614');
-          px(c, 2, -10 + bob, 3, 3, '#1f1614');
-          px(c, -4, -10 + bob, 1, 1, '#ffffff');
-          px(c, 3, -10 + bob, 1, 1, '#ffffff');
-
-          // Hair bangs
-          px(c, -8, -17 + bob, 16, 5, '#1f1614');
-          px(c, -9, -14 + bob, 3, 6, '#1f1614');
-          px(c, 6, -14 + bob, 3, 6, '#1f1614');
-
-          // White over-ear headphones
-          px(c, -10, -19 + bob, 20, 3, '#e5e7eb');
-          px(c, -12, -16 + bob, 3, 8, '#f3f4f6');
-          px(c, 9, -16 + bob, 3, 8, '#f3f4f6');
-          px(c, -13, -13 + bob, 3, 5, '#d1d5db');
-          px(c, 10, -13 + bob, 3, 5, '#d1d5db');
+          px(c, -10, -4 + bob, 20, 11, '#77845b');
+          px(c, -13, -3 + bob, 4, 9, '#66754e');
+          px(c, 9, -3 + bob, 4, 9, '#66754e');
+          px(c, -8, 4 + bob, 16, 3, '#bd9662');
+          px(c, -5, 5 + bob, 2, 2, '#ead8b8');
+          px(c, 3, 5 + bob, 2, 2, '#ead8b8');
+          px(c, -12, -23 + bob, 24, 4, '#bd9662');
+          px(c, -8, -28 + bob, 16, 5, '#d6bc8c');
+          px(c, -4, -26 + bob, 8, 2, '#77845b');
+          px(c, 9, -18 + bob, 3, 6, '#2d201c');
         } else {
-          // Baggy dark jeans + white sneakers
-          px(c, -8, 5 + bob, 7, 10 + step * 0.3, '#1e293b');
-          px(c, 1, 5 + bob, 7, 10 - step * 0.3, '#1e293b');
-          px(c, -9, 14 + step * 0.3, 7, 4, '#e5e7eb');
-          px(c, 2, 14 - step * 0.3, 7, 4, '#e5e7eb');
-          // Pocket chain
-          px(c, 5, 6 + bob, 3, 3, '#cbd5e1');
-
-          // Black streetwear jacket + inner tee
-          px(c, -10, -5 + bob, 20, 11, '#18181b');
-          px(c, -4, -5 + bob, 8, 10, '#27272a');
-          // White zip trim + silver cross chain
-          px(c, -5, -5 + bob, 1, 10, '#e5e7eb');
-          px(c, 4, -5 + bob, 1, 10, '#e5e7eb');
-          px(c, -2, -4 + bob, 4, 2, '#d1d5db');
-          px(c, -1, -2 + bob, 2, 3, '#f3f4f6');
-
-          // Hands
-          px(c, -11, 2 + bob, 3, 4, '#dfa883');
-          px(c, 8, 2 + bob, 3, 4, '#dfa883');
-
-          // Face
-          px(c, -7, -14 + bob, 14, 10, '#dfa883');
-          // Eyes & brows
-          px(c, -5, -11 + bob, 3, 1, '#1c1412');
-          px(c, 2, -11 + bob, 3, 1, '#1c1412');
-          px(c, -5, -9 + bob, 3, 2, '#1c1412');
-          px(c, 2, -9 + bob, 3, 2, '#1c1412');
-          // White earbud
-          px(c, 6, -9 + bob, 2, 3, '#ffffff');
-
-          // Curly dark hair
-          px(c, -10, -21 + bob, 20, 8, '#1c1412');
-          px(c, -11, -18 + bob, 22, 6, '#291e1b');
-          px(c, -8, -22 + bob, 16, 3, '#291e1b');
+          px(c, -10, -4 + bob, 20, 11, '#9a7652');
+          px(c, -13, -3 + bob, 4, 9, '#836341');
+          px(c, 9, -3 + bob, 4, 9, '#836341');
+          px(c, -8, 4 + bob, 16, 3, '#45523c');
+          px(c, -5, 5 + bob, 2, 2, '#d6bc8c');
+          px(c, 3, 5 + bob, 2, 2, '#d6bc8c');
+          px(c, -11, -21 + bob, 22, 5, '#8c4e42');
+          px(c, -8, -24 + bob, 16, 4, '#a46250');
+          px(c, -4, -22 + bob, 8, 2, '#d6bc8c');
         }
-
         c.restore();
       }
 
@@ -953,130 +988,103 @@
 
       // Cozy Pixel-Art Ivy Cottage inspired by reference (-2.jpg)
       function drawHouse(loc, visited) {
-        const bx = Math.round(loc.x - loc.w / 2);
-        const by = Math.round(loc.y - loc.h / 2);
-        const w = loc.w;
-        const h = loc.h;
-
-        // Garden lawn base
-        px(ctx, bx - 10, by - 4, w + 20, h + 16, visited ? '#6ba368' : '#b7b09c');
-        ctx.strokeStyle = '#3b352c';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx - 10, by - 4, w + 20, h + 16);
-
-        // Twin brick chimneys
-        px(ctx, bx + 8, by - 22, 12, 24, '#9c4e35');
-        px(ctx, bx + 11, by - 28, 6, 8, '#7a3b26');
-        px(ctx, bx + w - 20, by - 22, 12, 24, '#9c4e35');
-        px(ctx, bx + w - 17, by - 28, 6, 8, '#7a3b26');
-
-        // Textured pixel shingle roof
-        px(ctx, bx - 4, by - 10, w + 8, 36, loc.roofBase);
-        for (let rx = bx; rx < bx + w - 6; rx += 14) {
-          px(ctx, rx, by - 6, 8, 5, loc.roofDark);
-          px(ctx, rx + 5, by + 4, 8, 5, loc.roofDark);
-          px(ctx, rx + 2, by + 14, 8, 5, loc.roofDark);
-        }
-
-        // Brick body
-        px(ctx, bx, by + 24, w, h - 24, loc.brickBase);
-        for (let rx = bx + 6; rx < bx + w - 12; rx += 18) {
-          px(ctx, rx, by + 32, 10, 5, loc.brickDark);
-          px(ctx, rx + 6, by + 50, 10, 5, loc.brickDark);
-          px(ctx, rx + 3, by + 68, 10, 5, loc.brickDark);
-        }
-
-        // Two Dormer Windows on roof
-        [bx + 18, bx + w - 40].forEach((dx) => {
-          px(ctx, dx - 2, by - 6, 26, 22, '#e6dcc8');
-          px(ctx, dx + 2, by - 2, 18, 14, '#363b52');
-          px(ctx, dx + 10, by - 2, 2, 14, '#7b587d');
-        });
-
-        // Ground Floor Windows
-        [bx + 10, bx + w - 38].forEach((wx) => {
-          px(ctx, wx, by + 42, 28, 22, '#e6dcc8');
-          px(ctx, wx + 3, by + 45, 22, 16, '#3b4259');
-          px(ctx, wx + 13, by + 45, 2, 16, '#8b7e99');
-        });
-
-        // Center Gabled Porch & Front Door
-        px(ctx, loc.x - 16, by + 30, 32, 14, '#e6dcc8');
-        px(ctx, loc.x - 13, by + 40, 26, h - 16, '#d9ceb8');
-        px(ctx, loc.x - 10, by + 44, 20, h - 20, loc.doorColor);
-        px(ctx, loc.x + 4, by + 62, 3, 3, '#1f1614');
-
-        // Stone stepping path
-        px(ctx, loc.x - 10, by + h, 20, 6, '#c7b89e');
-        px(ctx, loc.x - 12, by + h + 6, 20, 6, '#b3a388');
-
-        // Climbing green ivy & flower bushes (pixel style)
-        px(ctx, bx - 4, by + 20, 26, 14, '#3d6b35');
-        px(ctx, bx - 6, by + 32, 16, 34, '#2f5429');
-        px(ctx, bx + 4, by + 66, 24, 14, '#4b7d42');
-        // Little pink & yellow flowers
-        px(ctx, bx + 8, by + 72, 3, 3, '#f29cb8');
-        px(ctx, bx + 15, by + 69, 3, 3, '#f7d060');
-        px(ctx, bx + 22, by + 73, 3, 3, '#f29cb8');
-        // Right ivy bush
-        px(ctx, bx + w - 12, by + 50, 16, 30, '#3d6b35');
-
-        // Crisp Label Plate below cottage
-        px(ctx, loc.x - w / 2 - 4, by + h + 10, w + 8, 22, visited ? '#2f6b3c' : '#24160e');
+        const x = loc.x;
+        const y = loc.y;
+        px(ctx, x - 65, y - 34, 130, 85, visited ? '#a19c70' : '#b9a477');
+        px(ctx, x - 55, y - 27, 110, 67, '#886246');
+        px(ctx, x - 48, y - 23, 96, 59, '#bd9662');
+        px(ctx, x - 53, y - 25, 106, 10, '#61422f');
+        ctx.fillStyle = '#61422f';
+        ctx.beginPath();
+        ctx.moveTo(x - 59, y - 18);
+        ctx.lineTo(x, y - 61);
+        ctx.lineTo(x + 59, y - 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = loc.roofBase;
+        ctx.beginPath();
+        ctx.moveTo(x - 48, y - 20);
+        ctx.lineTo(x, y - 54);
+        ctx.lineTo(x + 48, y - 20);
+        ctx.closePath();
+        ctx.fill();
+        for (let i = -36; i <= 30; i += 18) px(ctx, x + i, y - 31 + Math.abs(i) * 0.32, 12, 4, loc.roofDark);
+        px(ctx, x - 41, y - 9, 18, 15, '#46604b');
+        px(ctx, x + 23, y - 9, 18, 15, '#46604b');
+        px(ctx, x - 38, y - 6, 12, 2, '#d7bd8c');
+        px(ctx, x + 26, y - 6, 12, 2, '#d7bd8c');
+        px(ctx, x - 15, y - 11, 30, 44, loc.brickBase);
+        px(ctx, x - 12, y - 8, 24, 39, '#a97a52');
+        px(ctx, x - 9, y + 8, 18, 24, loc.doorColor);
+        px(ctx, x + 4, y + 20, 3, 3, '#ead9b5');
+        px(ctx, x - 49, y + 16, 17, 15, '#536b45');
+        px(ctx, x + 32, y + 16, 17, 15, '#536b45');
+        px(ctx, x - 43, y + 18, 3, 3, '#d7b76b');
+        px(ctx, x + 38, y + 17, 3, 3, '#d7b76b');
+        px(ctx, x - 16, y + 36, 32, 5, '#d1b988');
+        px(ctx, x - 12, y + 42, 24, 4, '#a88c62');
+        px(ctx, x - 54, y + 53, 108, 21, visited ? '#536b45' : '#38271e');
         ctx.fillStyle = '#fff9f0';
-        ctx.font = '800 10.5px Unbounded, sans-serif';
+        ctx.font = '800 9px Unbounded, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText((visited ? '✓ ' : '') + loc.label, loc.x, by + h + 21);
+        ctx.fillText((visited ? '✓ ' : '') + loc.label, x, y + 63);
       }
 
-      function drawBurger(x, y, bob) {
+      function drawSeashell(x, y, bob) {
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y + bob));
-        px(ctx, -10, 8, 20, 3, 'rgba(0,0,0,0.2)');
-        px(ctx, -10, 3, 20, 5, '#d99b43');
-        px(ctx, -11, 0, 22, 3, '#4c9a45');
-        px(ctx, -10, -4, 20, 4, '#5c2c16');
-        px(ctx, -10, -9, 20, 5, '#e5a94c');
-        px(ctx, -7, -11, 14, 3, '#e5a94c');
-        px(ctx, -4, -9, 2, 2, '#fff8e8');
-        px(ctx, 3, -9, 2, 2, '#fff8e8');
+        px(ctx, -12, 8, 24, 3, 'rgba(36,24,17,0.22)');
+        ctx.fillStyle = '#e8d2a8';
+        ctx.strokeStyle = '#86694a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-11, 5);
+        ctx.quadraticCurveTo(-9, -8, 0, -10);
+        ctx.quadraticCurveTo(9, -8, 11, 5);
+        ctx.quadraticCurveTo(0, 10, -11, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#b89a6b';
+        ctx.lineWidth = 1;
+        for (let i = -6; i <= 6; i += 4) {
+          ctx.beginPath();
+          ctx.moveTo(i, 4);
+          ctx.lineTo(i * 0.48, -5);
+          ctx.stroke();
+        }
+        px(ctx, -4, 4, 8, 2, '#f5e9cf');
         ctx.restore();
       }
 
-      function drawVehicle(v) {
+      function drawCrab(crab) {
         ctx.save();
-        ctx.translate(Math.round(v.x), Math.round(v.y));
-        ctx.rotate(Math.atan2(v.vy, v.vx));
-
-        if (v.kind === 'car') {
-          px(ctx, -18, -10, 36, 22, 'rgba(0,0,0,0.24)');
-          px(ctx, -19, -12, 38, 24, v.color);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(-19, -12, 38, 24);
-          px(ctx, -7, -8, 16, 16, '#d7e3ec');
-          px(ctx, 16, -9, 3, 5, '#ffe98a');
-          px(ctx, 16, 4, 3, 5, '#ffe98a');
-        } else {
-          px(ctx, -13, -6, 26, 12, 'rgba(0,0,0,0.2)');
-          px(ctx, -14, -3, 28, 6, '#222629');
-          px(ctx, -10, -5, 18, 10, v.color);
-          px(ctx, 9, -8, 3, 16, '#f5f5f5');
-          px(ctx, 12, -2, 3, 4, '#ffe98a');
-        }
+        ctx.translate(Math.round(crab.x), Math.round(crab.y));
+        px(ctx, -9, 5, 18, 3, 'rgba(36,24,17,0.18)');
+        px(ctx, -8, -5, 16, 10, crab.color);
+        px(ctx, -6, -8, 4, 4, crab.color);
+        px(ctx, 2, -8, 4, 4, crab.color);
+        px(ctx, -5, -7, 2, 2, '#f5e9cf');
+        px(ctx, 3, -7, 2, 2, '#f5e9cf');
+        px(ctx, -10, -2, 3, 3, '#9e4938');
+        px(ctx, 7, -2, 3, 3, '#9e4938');
+        px(ctx, -8, 7, 3, 4, '#8b4c39');
+        px(ctx, -3, 7, 3, 4, '#8b4c39');
+        px(ctx, 2, 7, 3, 4, '#8b4c39');
+        px(ctx, 6, 7, 3, 4, '#8b4c39');
         ctx.restore();
       }
 
       function updateHUD() {
-        const eatenCount = state.burgers.filter((b) => b.eaten).length;
+        const collectedCount = state.shells.filter((shell) => shell.collected).length;
         const visitedCount = Object.keys(state.visited).length;
-        playerVal.textContent = state.gender === 'girl' ? 'Girl' : 'Boy';
-        burgerVal.textContent = eatenCount + ' / ' + state.burgers.length;
+        playerVal.textContent = state.gender === 'girl' ? 'Scout' : 'Seeker';
+        shellVal.textContent = collectedCount + ' / ' + state.shells.length;
         placesVal.textContent = visitedCount + ' / ' + LOCATIONS.length;
         dashVal.textContent = state.player.dashCd <= 0 ? 'READY' : Math.ceil(state.player.dashCd * 10) / 10 + 's';
         livesVal.textContent = state.lives > 0 ? '♥'.repeat(state.lives) : '0';
-        btnSkills.textContent = 'Skills (' + eatenCount + '/' + state.burgers.length + ')';
+        btnSkills.textContent = 'Discoveries (' + collectedCount + '/' + state.shells.length + ')';
       }
 
       function resizeCanvas() {
@@ -1141,9 +1149,9 @@
         state.gameOver = true;
         state.activeLocation = null;
         skillsContainer.style.display = 'none';
-        infoKicker.textContent = 'Traffic Mishap';
-        infoTitle.textContent = 'Watch Out for Traffic!';
-        infoBody.textContent = 'A car or scooter bumped into you! Use Shift (or DASH) to cross busy streets safely.';
+        infoKicker.textContent = 'A Curious Crab';
+        infoTitle.textContent = 'The Crab Got You!';
+        infoBody.textContent = 'A roaming crab bumped into you. Dash with Shift or the DASH button to avoid the island critters.';
         btnVisitPage.style.display = 'none';
         btnKeepExploring.textContent = 'Try Again';
         infoOverlay.classList.remove('hidden');
@@ -1155,17 +1163,17 @@
         state.activeLocation = null;
         skillsContainer.innerHTML = '';
         skillsContainer.style.display = 'flex';
-        infoKicker.textContent = 'Burgers Eaten · Skills & Languages';
-        infoTitle.textContent = 'Unlocked Skills';
-        const eatenCount = state.burgers.filter((b) => b.eaten).length;
-        infoBody.textContent = eatenCount === state.burgers.length
-          ? 'You ate every burger on the map and unlocked all skills & languages!'
-          : 'Eat more 🍔 burgers along the roads to unlock every skill and language (' + eatenCount + '/' + state.burgers.length + ').';
+        infoKicker.textContent = 'Seashells Found · Accomplishments';
+        infoTitle.textContent = 'Island Discoveries';
+        const collectedCount = state.shells.filter((shell) => shell.collected).length;
+        infoBody.textContent = collectedCount === state.shells.length
+          ? 'You found every seashell and uncovered all 11 accomplishments!'
+          : 'Find more seashells along the island trails to uncover every accomplishment (' + collectedCount + '/' + state.shells.length + ').';
 
-        state.burgers.forEach((b) => {
+        state.shells.forEach((shell) => {
           const span = document.createElement('span');
-          span.className = 'skill-chip' + (b.eaten ? '' : ' locked');
-          span.textContent = b.eaten ? '🍔 ' + b.skill + ' (' + b.kind + ')' : '🍔 ??? (Locked)';
+          span.className = 'skill-chip' + (shell.collected ? '' : ' locked');
+          span.textContent = shell.collected ? '🐚 ' + shell.skill + ' (' + shell.kind + ')' : '🐚 ??? (Locked)';
           skillsContainer.appendChild(span);
         });
         btnVisitPage.style.display = 'none';
@@ -1220,31 +1228,33 @@
         if (dx !== 0 || dy !== 0) {
           const len = Math.hypot(dx, dy);
           const spd = pl.speed * (pl.dashTime > 0 ? 2.2 : 1);
-          pl.x = Math.max(30, Math.min(WORLD_W - 30, pl.x + (dx / len) * spd * dt));
-          pl.y = Math.max(30, Math.min(WORLD_H - 30, pl.y + (dy / len) * spd * dt));
+          const nextX = pl.x + (dx / len) * spd * dt;
+          const nextY = pl.y + (dy / len) * spd * dt;
+          if (isWalkable(nextX, pl.y)) pl.x = nextX;
+          if (isWalkable(pl.x, nextY)) pl.y = nextY;
           state.walkPhase += dt * (pl.dashTime > 0 ? 18 : 11);
         }
 
-        for (const v of state.vehicles) {
-          v.x += v.vx * dt;
-          v.y += v.vy * dt;
-          if (v.vx !== 0) {
-            if (v.x < v.minX) { v.x = v.minX; v.vx = Math.abs(v.vx); }
-            if (v.x > v.maxX) { v.x = v.maxX; v.vx = -Math.abs(v.vx); }
+        for (const crab of state.crabs) {
+          crab.x += crab.vx * dt;
+          crab.y += crab.vy * dt;
+          if (crab.vx !== 0) {
+            if (crab.x < crab.minX) { crab.x = crab.minX; crab.vx = Math.abs(crab.vx); }
+            if (crab.x > crab.maxX) { crab.x = crab.maxX; crab.vx = -Math.abs(crab.vx); }
           }
-          if (v.vy !== 0) {
-            if (v.y < v.minY) { v.y = v.minY; v.vy = Math.abs(v.vy); }
-            if (v.y > v.maxY) { v.y = v.maxY; v.vy = -Math.abs(v.vy); }
+          if (crab.vy !== 0) {
+            if (crab.y < crab.minY) { crab.y = crab.minY; crab.vy = Math.abs(crab.vy); }
+            if (crab.y > crab.maxY) { crab.y = crab.maxY; crab.vy = -Math.abs(crab.vy); }
           }
 
-          if (state.invuln <= 0 && pl.dashTime <= 0 && Math.hypot(pl.x - v.x, pl.y - v.y) < pl.r + v.r) {
+          if (state.invuln <= 0 && pl.dashTime <= 0 && Math.hypot(pl.x - crab.x, pl.y - crab.y) < pl.r + crab.r) {
             state.lives--;
             state.invuln = 1.4;
             state.shake = 7;
             chime(165, 0.16, 'sawtooth');
             burst(pl.x, pl.y, '#9e2a2b');
-            popup(pl.x, pl.y - 20, '-1 ♥ Watch traffic!', '#9e2a2b');
-            statusLine.textContent = 'Bumped by a ' + v.kind + '! Use Shift / DASH to cross safely.';
+            popup(pl.x, pl.y - 20, '-1 ♥ Watch for crabs!', '#9e2a2b');
+            statusLine.textContent = 'A curious crab bumped you! Use Shift / DASH to dodge.';
             updateHUD();
             if (state.lives <= 0) {
               openGameOverModal();
@@ -1253,22 +1263,22 @@
           }
         }
 
-        for (const b of state.burgers) {
-          if (b.eaten) continue;
-          if (Math.hypot(pl.x - b.x, pl.y - b.y) < 30) {
-            b.eaten = true;
+        for (const shell of state.shells) {
+          if (shell.collected) continue;
+          if (Math.hypot(pl.x - shell.x, pl.y - shell.y) < 30) {
+            shell.collected = true;
             chime(660, 0.08, 'triangle');
             setTimeout(() => chime(880, 0.12, 'triangle'), 60);
-            burst(b.x, b.y, '#e5a94c');
+            burst(shell.x, shell.y, '#d6bc8c');
             pixelBanner.classList.add('show');
-            statusLine.textContent = 'NEW SKILL UNLOCKED!';
+            statusLine.textContent = 'NEW ACCOMPLISHMENT FOUND!';
             if (bannerTimer) clearTimeout(bannerTimer);
             bannerTimer = setTimeout(() => {
               pixelBanner.classList.remove('show');
-              skillToastName.textContent = '🍔 ACCOMPLISHMENT UNLOCKED';
-              skillToastDetail.textContent = b.detail;
+              skillToastName.textContent = '🐚 ACCOMPLISHMENT FOUND';
+              skillToastDetail.textContent = shell.detail;
               skillToast.classList.add('show');
-              statusLine.textContent = b.kind + ' (' + b.skill + ') unlocked — keep exploring!';
+              statusLine.textContent = shell.kind + ' (' + shell.skill + ') found — keep exploring!';
             }, 1100);
             updateHUD();
           }
@@ -1295,6 +1305,171 @@
         }
       }
 
+      function tracePoints(points) {
+        ctx.beginPath();
+        points.forEach(([x, y], i) => {
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+      }
+
+      function fillPolygon(points, fill, stroke, lineWidth) {
+        tracePoints(points);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth || 1;
+          ctx.stroke();
+        }
+      }
+
+      function drawIsland() {
+        ctx.fillStyle = '#467e83';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let x = 25; x < WORLD_W; x += 96) {
+          for (let y = 24; y < WORLD_H; y += 74) {
+            if (pointInPolygon(x, y, ISLAND_SHORE)) continue;
+            px(ctx, x, y, 16, 2, '#79a7a0');
+            px(ctx, x + 5, y + 4, 9, 2, '#5d9294');
+          }
+        }
+
+        ctx.fillStyle = '#cfb783';
+        ctx.beginPath();
+        ctx.ellipse(70, 710, 32, 13, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(1134, 112, 42, 17, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        px(ctx, 65, 695, 7, 18, '#70543a');
+        px(ctx, 1129, 94, 8, 24, '#70543a');
+
+        fillPolygon(ISLAND_SHORE, '#d6c091', '#886d4e', 4);
+        fillPolygon(ISLAND_LAWN, '#728a5a', '#536b45', 3);
+
+        for (let x = 90; x < 1140; x += 43) {
+          for (let y = 80; y < 760; y += 39) {
+            if (!pointInPolygon(x, y, ISLAND_SHORE) || pointInPolygon(x, y, ISLAND_LAWN)) continue;
+            px(ctx, x, y, 3, 2, '#e8d4a9');
+            px(ctx, x + 7, y + 4, 2, 2, '#ba9e70');
+          }
+        }
+
+        for (let x = 125; x < 1100; x += 72) {
+          for (let y = 100; y < 735; y += 58) {
+            if (!pointInPolygon(x, y, ISLAND_LAWN)) continue;
+            px(ctx, x, y, 10, 3, '#839869');
+            px(ctx, x + 3, y - 3, 5, 3, '#889a6c');
+          }
+        }
+      }
+
+      function drawLagoon() {
+        ctx.fillStyle = '#4f8990';
+        ctx.strokeStyle = '#d6c091';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.ellipse(LAGOON.x, LAGOON.y, LAGOON.rx, LAGOON.ry, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        px(ctx, LAGOON.x - 18, LAGOON.y - 5, 12, 2, '#84b2a8');
+        px(ctx, LAGOON.x + 7, LAGOON.y + 6, 16, 2, '#84b2a8');
+        px(ctx, LAGOON.x + 13, LAGOON.y - 8, 5, 3, '#d6c091');
+      }
+
+      function drawRiver() {
+        const points = [];
+        for (let x = 25; x <= 1175; x += 24) points.push([x, riverYAt(x)]);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        tracePoints(points);
+        ctx.strokeStyle = '#315f67';
+        ctx.lineWidth = 48;
+        ctx.stroke();
+        tracePoints(points);
+        ctx.strokeStyle = '#4f8990';
+        ctx.lineWidth = 38;
+        ctx.stroke();
+        ctx.save();
+        ctx.setLineDash([14, 23]);
+        ctx.strokeStyle = 'rgba(177, 210, 192, 0.68)';
+        ctx.lineWidth = 3;
+        tracePoints(points);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTrails() {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const trail of ROADS) {
+          tracePoints(trail);
+          ctx.strokeStyle = '#876e4f';
+          ctx.lineWidth = 31;
+          ctx.stroke();
+          tracePoints(trail);
+          ctx.strokeStyle = '#d0b887';
+          ctx.lineWidth = 23;
+          ctx.stroke();
+          ctx.save();
+          ctx.setLineDash([2, 14]);
+          ctx.strokeStyle = 'rgba(111, 84, 55, 0.48)';
+          ctx.lineWidth = 2;
+          tracePoints(trail);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawBridge(x) {
+        const y = riverYAt(x);
+        px(ctx, x - 30, y - 35, 60, 70, '#674a35');
+        px(ctx, x - 24, y - 33, 48, 66, '#bd9662');
+        for (let plankY = y - 30; plankY <= y + 27; plankY += 9) {
+          px(ctx, x - 23, plankY, 46, 2, '#8b6643');
+        }
+        px(ctx, x - 30, y - 35, 6, 70, '#61422f');
+        px(ctx, x + 24, y - 35, 6, 70, '#61422f');
+        for (let railY = y - 29; railY <= y + 22; railY += 17) {
+          px(ctx, x - 32, railY, 5, 5, '#d6bc8c');
+          px(ctx, x + 27, railY, 5, 5, '#d6bc8c');
+        }
+      }
+
+      function drawPalm(x, y) {
+        px(ctx, x - 4, y + 8, 8, 34, '#70543a');
+        px(ctx, x - 3, y + 18, 6, 4, '#896747');
+        px(ctx, x - 4, y + 30, 7, 3, '#896747');
+        fillPolygon([[x, y - 12], [x - 30, y - 28], [x - 22, y - 15], [x - 4, y - 7]], '#526b45');
+        fillPolygon([[x - 2, y - 9], [x - 31, y - 7], [x - 19, y + 1], [x - 3, y - 5]], '#617b4e');
+        fillPolygon([[x + 2, y - 10], [x + 31, y - 25], [x + 23, y - 12], [x + 4, y - 5]], '#526b45');
+        fillPolygon([[x + 3, y - 8], [x + 31, y - 3], [x + 17, y + 3], [x + 2, y - 4]], '#617b4e');
+        fillPolygon([[x, y - 14], [x - 15, y - 32], [x - 10, y - 16], [x - 2, y - 8]], '#71875a');
+        fillPolygon([[x + 1, y - 14], [x + 17, y - 31], [x + 10, y - 15], [x + 3, y - 7]], '#71875a');
+        px(ctx, x - 5, y - 16, 10, 8, '#b68758');
+      }
+
+      function drawRockCove() {
+        px(ctx, 1060, 470, 72, 39, '#53645a');
+        px(ctx, 1072, 450, 49, 26, '#667365');
+        px(ctx, 1082, 460, 28, 37, '#302d28');
+        px(ctx, 1089, 468, 14, 29, '#1f2423');
+        px(ctx, 1086, 477, 7, 5, '#eee3cd');
+        px(ctx, 1097, 477, 7, 5, '#eee3cd');
+        px(ctx, 1088, 487, 18, 3, '#d7c7aa');
+        px(ctx, 1112, 445, 4, 20, '#a34739');
+        px(ctx, 1106, 451, 16, 4, '#a34739');
+      }
+
+      function drawBoat() {
+        px(ctx, 48, 724, 49, 5, '#654831');
+        px(ctx, 56, 729, 34, 5, '#4e3829');
+        px(ctx, 68, 686, 3, 39, '#654831');
+        fillPolygon([[72, 690], [72, 717], [89, 717]], '#e6d4ad', '#886d4e', 1);
+        fillPolygon([[66, 696], [66, 716], [53, 716]], '#b9855a', '#886d4e', 1);
+        px(ctx, 62, 722, 22, 3, '#a05f47');
+      }
+
       function drawMinimap() {
         const mw = 138;
         const mh = 92;
@@ -1303,25 +1478,61 @@
         const sx = mw / WORLD_W;
         const sy = mh / WORLD_H;
 
-        ctx.fillStyle = 'rgba(246, 239, 226, 0.94)';
+        ctx.fillStyle = 'rgba(239, 233, 222, 0.97)';
         ctx.fillRect(mx, my, mw, mh);
-        ctx.strokeStyle = '#24160e';
+        ctx.beginPath();
+        ISLAND_SHORE.forEach(([x, y], i) => {
+          if (i === 0) ctx.moveTo(mx + x * sx, my + y * sy);
+          else ctx.lineTo(mx + x * sx, my + y * sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = '#d6c091';
+        ctx.fill();
+        ctx.beginPath();
+        ISLAND_LAWN.forEach(([x, y], i) => {
+          if (i === 0) ctx.moveTo(mx + x * sx, my + y * sy);
+          else ctx.lineTo(mx + x * sx, my + y * sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = '#728a5a';
+        ctx.fill();
+
+        ctx.strokeStyle = '#4f8990';
+        ctx.lineWidth = 38 * sy;
+        ctx.beginPath();
+        for (let x = 25; x <= 1175; x += 24) {
+          const y = riverYAt(x);
+          if (x === 25) ctx.moveTo(mx + x * sx, my + y * sy);
+          else ctx.lineTo(mx + x * sx, my + y * sy);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#241811';
         ctx.lineWidth = 1.5;
         ctx.strokeRect(mx, my, mw, mh);
 
-        ctx.strokeStyle = '#6b7075';
-        ctx.lineWidth = 2.2;
-        for (const r of ROADS) {
+        ctx.strokeStyle = '#d0b887';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (const trail of ROADS) {
           ctx.beginPath();
-          ctx.moveTo(mx + r[0] * sx, my + r[1] * sy);
-          ctx.lineTo(mx + r[2] * sx, my + r[3] * sy);
+          trail.forEach(([x, y], i) => {
+            if (i === 0) ctx.moveTo(mx + x * sx, my + y * sy);
+            else ctx.lineTo(mx + x * sx, my + y * sy);
+          });
           ctx.stroke();
         }
 
-        for (const b of state.burgers) {
-          if (b.eaten) continue;
-          ctx.fillStyle = '#e5a94c';
-          ctx.fillRect(mx + b.x * sx - 2, my + b.y * sy - 2, 4, 4);
+        for (const bridgeX of BRIDGE_X) {
+          ctx.fillStyle = '#bd9662';
+          ctx.fillRect(mx + bridgeX * sx - 2, my + riverYAt(bridgeX) * sy - 4, 4, 8);
+        }
+        for (const shell of state.shells) {
+          if (shell.collected) continue;
+          ctx.fillStyle = '#ead8b8';
+          ctx.beginPath();
+          ctx.arc(mx + shell.x * sx, my + shell.y * sy, 2, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         for (const loc of LOCATIONS) {
@@ -1329,7 +1540,7 @@
           ctx.fillRect(mx + loc.x * sx - 4, my + loc.y * sy - 3, 8, 6);
         }
 
-        ctx.fillStyle = '#c63d33';
+        ctx.fillStyle = '#9e4938';
         ctx.beginPath();
         ctx.arc(mx + state.player.x * sx, my + state.player.y * sy, 3.2, 0, Math.PI * 2);
         ctx.fill();
@@ -1359,9 +1570,6 @@
       }
 
       function draw() {
-        ctx.fillStyle = '#9ac075';
-        ctx.fillRect(0, 0, CW, CH);
-
         const camX = Math.max(0, Math.min(WORLD_W - CW, state.player.x - CW / 2));
         const camY = Math.max(0, Math.min(WORLD_H - CH, state.player.y - CH / 2));
         const sxOff = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
@@ -1370,66 +1578,26 @@
         ctx.save();
         ctx.translate(-camX + sxOff, -camY + syOff);
 
-        // Grass tufts
-        ctx.fillStyle = '#89b362';
-        for (let gx = 40; gx < WORLD_W; gx += 110) {
-          for (let gy = 40; gy < WORLD_H; gy += 110) {
-            px(ctx, gx, gy, 18, 6, '#89b362');
-            px(ctx, gx + 4, gy - 4, 10, 4, '#89b362');
-          }
-        }
+        drawIsland();
+        drawLagoon();
+        drawRiver();
+        for (const [x, y] of PALMS) drawPalm(x, y);
+        drawBoat();
+        drawRockCove();
+        drawTrails();
+        for (const bridgeX of BRIDGE_X) drawBridge(bridgeX);
 
-        // Scenic Town Pond
-        ctx.fillStyle = '#6baed6';
-        ctx.strokeStyle = '#d9cfb8';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(105, 510, 48, 30, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // Sidewalks + Asphalt Roads
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#d7d0c3';
-        ctx.lineWidth = 48;
-        for (const r of ROADS) {
-          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
-        }
-
-        ctx.strokeStyle = '#4a4e54';
-        ctx.lineWidth = 36;
-        for (const r of ROADS) {
-          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
-        }
-
-        ctx.save();
-        ctx.setLineDash([12, 12]);
-        ctx.strokeStyle = 'rgba(255, 250, 235, 0.72)';
-        ctx.lineWidth = 2;
-        for (const r of ROADS) {
-          ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.lineTo(r[2], r[3]); ctx.stroke();
-        }
-        ctx.restore();
-
-        // Pixel-style Trees
-        for (const t of TREES) {
-          px(ctx, t[0] - 4, t[1] + 8, 8, 12, '#5c3b24');
-          px(ctx, t[0] - 16, t[1] - 12, 32, 22, '#3d6b35');
-          px(ctx, t[0] - 12, t[1] - 18, 24, 10, '#4f8545');
-          px(ctx, t[0] - 8, t[1] - 14, 14, 10, '#68a35a');
-        }
-
-        // All 5 Pixel-Art Ivy Cottages
         for (const loc of LOCATIONS) {
           drawHouse(loc, !!state.visited[loc.id]);
         }
 
-        // Little Burgers
         const tNow = performance.now() / 320;
-        for (const b of state.burgers) {
-          if (b.eaten) continue;
-          drawBurger(b.x, b.y, Math.sin(tNow + b.id) * 3);
+        for (const shell of state.shells) {
+          if (shell.collected) continue;
+          drawSeashell(shell.x, shell.y, Math.sin(tNow + shell.id) * 3);
         }
 
-        // Cars & Scooters
-        for (const v of state.vehicles) drawVehicle(v);
+        for (const crab of state.crabs) drawCrab(crab);
 
         if (state.player.tx !== null) {
           ctx.strokeStyle = 'rgba(36, 22, 14, 0.45)';
@@ -1554,7 +1722,7 @@
         if (LIVE_NAV && loc && PAGE_URLS[loc.id]) {
           window.location.href = PAGE_URLS[loc.id];
         } else if (loc) {
-          statusLine.textContent = 'Ready to open ' + PAGE_URLS[loc.id] + ' (set LIVE_NAV = true on your live site)!';
+          statusLine.textContent = 'Ready to open ' + PAGE_URLS[loc.id] + '.';
           closeModal();
         } else {
           closeModal();
