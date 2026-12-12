@@ -433,19 +433,39 @@
     }
 
     .ft {
-      display: flex;
-      justify-content: space-between;
-      color: var(--bg-card);
-      font-size: 0.75rem;
-      padding: 2px 2px 8px;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: grid;
+      gap: 24px;
+      padding: 36px 28px;
+      border-radius: 8px;
+      background: #241811;
+      color: #E8E3DA;
+      font-size: 0.9rem;
     }
+
+    .ft-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .ft-brand { display: grid; gap: 4px; }
+    .ft-name { font: 800 16px 'Unbounded', sans-serif; }
+    .ft-tagline { color: #C4B8AB; font-size: 14px; }
+    .ft-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .ft-links a { color: #E8E3DA; text-decoration: none; font-weight: 500; }
+    .ft-links a:hover { color: #C4B8AB; }
+    .ft-github { display: flex; align-items: center; }
+    .ft svg { width: 22px; height: 22px; fill: currentColor; }
+    .ft-bottom { border-top: 1px solid rgba(221, 216, 206, 0.24); padding-top: 16px; color: #C4B8AB; font-size: 14px; }
 
     @media (max-width: 680px) {
       .hud { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .canvas-wrap { height: 370px; }
       .status-line { text-align: left; width: 100%; }
+      .ft { padding: 30px 24px; }
+      .ft-top { align-items: flex-start; flex-direction: column; gap: 20px; }
+      .ft-links { gap: 14px; }
     }
   </style>
 </head>
@@ -543,8 +563,14 @@
     </main>
 
     <footer class="ft">
-      <span>&copy; 2026 Burlakhatun Nasirli &middot; Home · About · Projects · School No. 147 · ADA University</span>
-      <span>Minimap in top-right · Compass in bottom-left · Shift to Dash</span>
+      <div class="ft-top">
+        <div class="ft-brand"><span class="ft-name">Burlakhatun Nasirli</span><span class="ft-tagline">First-Year BSIT Student · ADA University, Baku</span></div>
+        <div class="ft-links" role="navigation" aria-label="Footer navigation">
+          <a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="game.html">Game</a>
+          <a class="ft-github" href="https://github.com/bnasirli" aria-label="GitHub profile"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48.01 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        </div>
+      </div>
+      <div class="ft-bottom">&copy; 2026 Burlakhatun Nasirli</div>
     </footer>
   </div>
 
