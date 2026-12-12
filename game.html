@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Unbounded:wght@700;800&family=Pinyon+Script&family=Cormorant+Garamond:wght@600;700&family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #5D300E;
+      --bg-dark: #241811;
       --bg-dark-soft: #5D300E;
       --bg-light: #f2eadc;
       --bg-paper: #fff5e3;
@@ -606,12 +606,12 @@
               <button id="pickGirl" class="char-card selected" type="button">
                 <canvas id="prevGirl" class="char-preview" width="64" height="64"></canvas>
                 <span class="char-title">GIRL ADVENTURER</span>
-                <span class="char-sub">Indigo fitted suit · Black boots</span>
+                <span class="char-sub">Coral trail jacket · Sand shirt</span>
               </button>
               <button id="pickBoy" class="char-card" type="button">
                 <canvas id="prevBoy" class="char-preview" width="64" height="64"></canvas>
                 <span class="char-title">BOY ADVENTURER</span>
-                <span class="char-sub">Charcoal suit · Coral ring accent</span>
+                <span class="char-sub">Sea-teal explorer jacket · Blonde hair</span>
               </button>
             </div>
             <button id="btnStart" class="btn-primary" type="button">Start Exploring</button>
@@ -688,9 +688,10 @@
         {
           id: 'home',
           label: 'HOME',
-          x: 600,
-          y: 400,
-          waypoint: { x: 520, y: 600, radius: 29 },
+          x: 510,
+          y: 145,
+          waypoint: { x: 510, y: 200, radius: 23 },
+          entrance: 'south',
           w: 128,
           h: 88,
           roofBase: '#D24558',
@@ -706,9 +707,10 @@
         {
           id: 'school147',
           label: 'SCHOOL NO. 147',
-          x: 210,
-          y: 210,
-          waypoint: { x: 270, y: 320, radius: 29 },
+          x: 330,
+          y: 137,
+          waypoint: { x: 330, y: 174, radius: 23 },
+          entrance: 'south',
           w: 136,
           h: 88,
           roofBase: '#C6E9C8',
@@ -724,9 +726,10 @@
         {
           id: 'ada',
           label: 'ADA UNIVERSITY',
-          x: 990,
-          y: 210,
-          waypoint: { x: 930, y: 320, radius: 29 },
+          x: 870,
+          y: 137,
+          waypoint: { x: 870, y: 174, radius: 23 },
+          entrance: 'south',
           w: 136,
           h: 88,
           roofBase: '#61A07D',
@@ -742,9 +745,10 @@
         {
           id: 'about',
           label: 'ABOUT',
-          x: 210,
-          y: 610,
-          waypoint: { x: 320, y: 650, radius: 29 },
+          x: 320,
+          y: 710,
+          waypoint: { x: 378, y: 710, radius: 23 },
+          entrance: 'east',
           w: 130,
           h: 88,
           roofBase: '#FDA6AB',
@@ -760,9 +764,10 @@
         {
           id: 'projects',
           label: 'PROJECTS',
-          x: 990,
-          y: 610,
-          waypoint: { x: 880, y: 650, radius: 29 },
+          x: 680,
+          y: 740,
+          waypoint: { x: 738, y: 710, radius: 23 },
+          entrance: 'east',
           w: 132,
           h: 88,
           roofBase: '#FAC977',
@@ -807,6 +812,9 @@
         [235, 650], [145, 540], [95, 410], [145, 280], [245, 180], [410, 115]
       ];
       const BRIDGE_X = [210, 600, 990];
+      const BRIDGE_WIDTH = 64;
+      const RIVER_COLLISION_HALF_WIDTH = 22;
+      const TENT_COLLISION = { halfWidth: 34, top: -38, bottom: 5 };
       const ROCKS = [
         [150, 340, 18], [1050, 330, 22], [390, 125, 16],
         [810, 690, 18], [1100, 485, 28]
@@ -963,8 +971,12 @@
           if (!pointInPolygon(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, ISLAND_SHORE)) return false;
         }
 
-        const onBridge = BRIDGE_X.some((bridgeX) => Math.abs(x - bridgeX) < 36);
-        if (!onBridge && x > 110 && x < 1110 && Math.abs(y - riverYAt(x)) < 22 + radius) return false;
+        const inRiver = x > 110 && x < 1110
+          && Math.abs(y - riverYAt(x)) < RIVER_COLLISION_HALF_WIDTH + radius;
+        const onBridge = BRIDGE_X.some((bridgeX) =>
+          Math.abs(x - bridgeX) <= BRIDGE_WIDTH / 2 - radius
+        );
+        if (inRiver && !onBridge) return false;
 
         const lagoonX = (x - LAGOON.x) / (LAGOON.rx + radius);
         const lagoonY = (y - LAGOON.y) / (LAGOON.ry + radius);
@@ -977,16 +989,11 @@
           if (Math.hypot(x - palmX, y - palmY - 28) < 10 + radius) return false;
         }
         for (const loc of LOCATIONS) {
-          const left = loc.x - 65;
-          const right = loc.x + 65;
-          const top = loc.y - 61;
-          const bottom = loc.y + 74;
-          const overlapsHouse = x + radius > left && x - radius < right
-            && y + radius > top && y - radius < bottom;
-          // Keep the road entrances open where a bridge aligns with a landmark.
-          const onRoadThroughDoor = Math.abs(x - loc.x) <= 16
-            && BRIDGE_X.some((bridgeX) => Math.abs(loc.x - bridgeX) < 1);
-          if (overlapsHouse && !onRoadThroughDoor) return false;
+          const overlapsTent = x + radius > loc.x - TENT_COLLISION.halfWidth
+            && x - radius < loc.x + TENT_COLLISION.halfWidth
+            && y + radius > loc.y + TENT_COLLISION.top
+            && y - radius < loc.y + TENT_COLLISION.bottom;
+          if (overlapsTent) return false;
         }
         return true;
       }
@@ -1246,304 +1253,120 @@
         c.save();
         c.translate(cx, cy);
         c.scale(scale || 1, scale || 1);
-        facing = facing || 'down';
+        c.imageSmoothingEnabled = false;
+        const girl = gender === 'girl';
         const sideView = facing === 'left' || facing === 'right';
         const backView = facing === 'up';
         if (facing === 'left') c.scale(-1, 1);
-        const bob = moving ? Math.sin(walkPhase * 2) * 0.7 : 0;
-        const stride = moving ? Math.sin(walkPhase) * 0.28 : 0;
-        const armSwing = moving ? Math.sin(walkPhase + Math.PI) * 0.32 : 0;
-        const girl = gender === 'girl';
-        const skin = c.createLinearGradient(-5, -27, 7, -11);
-        skin.addColorStop(0, '#f4d0b1');
-        skin.addColorStop(0.55, '#e2af88');
-        skin.addColorStop(1, '#bb8065');
-        const hair = c.createLinearGradient(-10, -34, 11, -5);
-        if (girl) {
-          hair.addColorStop(0, '#23141c');
-          hair.addColorStop(0.48, '#49303b');
-          hair.addColorStop(1, '#20151b');
+        const bob = moving ? Math.round(Math.sin(walkPhase * 2)) : 0;
+        const stride = moving ? Math.round(Math.sin(walkPhase) * 2) : 0;
+        const ink = '#5D300E';
+        const skin = '#E2AF88';
+        const hair = girl ? '#241811' : '#B87532';
+        const hairLight = girl ? '#4A3A31' : '#FAC977';
+        const jacket = girl ? '#D24558' : '#61A07D';
+        const jacketLight = girl ? '#FDA6AB' : '#C6E9C8';
+        const shirt = '#FFF2D3';
+        const bodyX = sideView ? -6 : -8;
+        const bodyWidth = sideView ? 12 : 16;
+        const pixel = (x, y, w, h, color) => {
+          c.fillStyle = color;
+          c.fillRect(x, y, w, h);
+        };
+
+        pixel(-8, 18, 16, 3, 'rgba(93, 48, 14, .28)');
+
+        if (sideView) {
+          pixel(-4 + stride, 3 + bob, 5, 12, ink);
+          pixel(1 - stride, 3 + bob, 5, 12, ink);
+          pixel(-4 + stride, 13 + bob, 7, 5, ink);
+          pixel(1 - stride, 13 + bob, 7, 5, ink);
         } else {
-          hair.addColorStop(0, '#f4d47b');
-          hair.addColorStop(0.45, '#d7a648');
-          hair.addColorStop(1, '#8d5d31');
+          pixel(-6, 3 + bob + stride, 5, 12, ink);
+          pixel(1, 3 + bob - stride, 5, 12, ink);
+          pixel(-7, 13 + bob + stride, 7, 5, ink);
+          pixel(0, 13 + bob - stride, 7, 5, ink);
         }
-        const suit = c.createLinearGradient(-8, -18, 8, 17);
-        if (girl) {
-          suit.addColorStop(0, '#514377');
-          suit.addColorStop(0.45, '#302748');
-          suit.addColorStop(1, '#191825');
+        pixel(-5, 4 + bob, 3, 9, girl ? '#8D5426' : '#61A07D');
+        pixel(2, 4 + bob, 3, 9, girl ? '#8D5426' : '#61A07D');
+        pixel(-8, -15 + bob, bodyWidth, 19, ink);
+        pixel(bodyX + 2, -14 + bob, bodyWidth - 4, 15, jacket);
+        pixel(bodyX + 2, -14 + bob, bodyWidth - 4, 3, jacketLight);
+        if (backView) {
+          pixel(bodyX + 4, -10 + bob, bodyWidth - 8, 10, girl ? '#FDA6AB' : '#5D300E');
+          pixel(bodyX + 1, -11 + bob, 3, 11, shirt);
+          pixel(bodyX + bodyWidth - 4, -11 + bob, 3, 11, shirt);
+        } else if (!sideView) {
+          pixel(-2, -12 + bob, 4, 12, shirt);
+          pixel(-7, -2 + bob, 14, 3, ink);
+          pixel(-1, -2 + bob, 2, 3, '#FAC977');
         } else {
-          suit.addColorStop(0, '#45474f');
-          suit.addColorStop(0.5, '#24252b');
-          suit.addColorStop(1, '#111317');
+          pixel(-1, -12 + bob, 3, 12, shirt);
+          pixel(-6, -2 + bob, 12, 3, ink);
         }
 
-        function roundRect(x, y, w, h, r, fill, stroke) {
-          c.beginPath();
-          c.moveTo(x + r, y);
-          c.lineTo(x + w - r, y);
-          c.quadraticCurveTo(x + w, y, x + w, y + r);
-          c.lineTo(x + w, y + h - r);
-          c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-          c.lineTo(x + r, y + h);
-          c.quadraticCurveTo(x, y + h, x, y + h - r);
-          c.lineTo(x, y + r);
-          c.quadraticCurveTo(x, y, x + r, y);
-          c.closePath();
-          c.fillStyle = fill;
-          c.fill();
-          if (stroke) {
-            c.strokeStyle = stroke;
-            c.lineWidth = 0.65;
-            c.stroke();
-          }
+        const armOffset = moving ? Math.round(Math.sin(walkPhase + Math.PI) * 2) : 0;
+        pixel(bodyX - 2, -12 + bob - armOffset, 3, 11, ink);
+        pixel(bodyX - 1, -11 + bob - armOffset, 2, 8, jacket);
+        pixel(bodyX - 1, -3 + bob - armOffset, 2, 3, skin);
+        if (!sideView) {
+          pixel(bodyX + bodyWidth - 1, -12 + bob + armOffset, 3, 11, ink);
+          pixel(bodyX + bodyWidth, -11 + bob + armOffset, 2, 8, jacket);
+          pixel(bodyX + bodyWidth, -3 + bob + armOffset, 2, 3, skin);
         }
 
-        c.fillStyle = 'rgba(35, 29, 33, 0.3)';
-        c.beginPath();
-        c.ellipse(0, 19, 10.5, 3.2, 0, 0, Math.PI * 2);
-        c.fill();
-
-        const backHairLength = girl ? 26 : 15;
-        c.fillStyle = hair;
-        c.beginPath();
-        c.moveTo(-7, -30 + bob);
-        c.bezierCurveTo(-15, -29, -12, -19, -11, -12);
-        c.quadraticCurveTo(-13, -8, -10, -4 + backHairLength * 0.12);
-        c.quadraticCurveTo(-7, -8, -6, -14);
-        c.lineTo(7, -14);
-        c.quadraticCurveTo(8, -7, 11, -3 + backHairLength * 0.12);
-        c.quadraticCurveTo(14, -11, 10, -19);
-        c.bezierCurveTo(12, -29, 4, -33, -7, -30 + bob);
-        c.fill();
-
-        function drawLeg(side, phase) {
-          c.save();
-          c.translate(side * 3.2, 0);
-          c.rotate(phase);
-          c.lineCap = 'round';
-          c.lineJoin = 'round';
-          c.beginPath();
-          c.moveTo(0, -1 + bob);
-          c.quadraticCurveTo(side * 1.1, 5, side * 0.4, 11);
-          c.lineTo(side * 0.4, 15);
-          c.strokeStyle = suit;
-          c.lineWidth = 5.2;
-          c.stroke();
-          c.beginPath();
-          c.moveTo(-1.3, 4 + bob);
-          c.lineTo(-0.9, 10);
-          c.strokeStyle = girl ? 'rgba(145, 128, 198, .46)' : 'rgba(181, 184, 190, .34)';
-          c.lineWidth = 0.9;
-          c.stroke();
-          roundRect(-3.4, 13, 7, 6, 2.2, '#111216', '#050608');
-          c.beginPath();
-          c.moveTo(-2, 17);
-          c.lineTo(2.2, 17);
-          c.strokeStyle = '#777780';
-          c.lineWidth = 0.7;
-          c.stroke();
-          c.restore();
-        }
-
-        drawLeg(-1, stride);
-        drawLeg(1, -stride);
-
-        roundRect(-7.3, -17 + bob, 14.6, 20, 4.8, suit, girl ? '#65578a' : '#666870');
-        if (girl) {
-          c.beginPath();
-          c.moveTo(-4.8, -15 + bob);
-          c.lineTo(-2.9, 0);
-          c.moveTo(4.8, -15 + bob);
-          c.lineTo(2.9, 0);
-          c.strokeStyle = '#111216';
-          c.lineWidth = 1.35;
-          c.stroke();
-        } else {
-          roundRect(-3.2, -15 + bob, 6.4, 15, 1.8, '#111317');
-          c.fillStyle = '#d4d0c8';
-          c.beginPath();
-          c.moveTo(-2.2, -16 + bob);
-          c.lineTo(0, -13 + bob);
-          c.lineTo(2.2, -16 + bob);
-          c.closePath();
-          c.fill();
-          c.fillStyle = '#61A07D';
-          c.beginPath();
-          c.moveTo(-1.5, -13 + bob);
-          c.lineTo(1.5, -13 + bob);
-          c.lineTo(2, 0 + bob);
-          c.lineTo(0, 2 + bob);
-          c.lineTo(-2, 0 + bob);
-          c.closePath();
-          c.fill();
-        }
-        c.beginPath();
-        c.moveTo(-5.5, -14 + bob);
-        c.quadraticCurveTo(-7, -7, -5.3, -1);
-        c.strokeStyle = girl ? 'rgba(153, 135, 205, .72)' : 'rgba(189, 190, 195, .48)';
-        c.lineWidth = 1.1;
-        c.stroke();
-        c.beginPath();
-        c.moveTo(5.5, -14 + bob);
-        c.quadraticCurveTo(7, -7, 5.2, -1);
-        c.strokeStyle = girl ? 'rgba(12, 12, 21, .85)' : 'rgba(10, 11, 14, .9)';
-        c.lineWidth = 1.2;
-        c.stroke();
-        roundRect(-7, 0, 14, 3.2, 1.1, '#111216', '#07080a');
-        roundRect(-1.1, 0.4, 2.2, 2.2, 0.45, '#c7a969');
-
-        function drawArm(side, phase) {
-          c.save();
-          c.translate(side * 6.3, -13 + bob);
-          c.rotate(phase * side);
-          c.lineCap = 'round';
-          c.beginPath();
-          c.moveTo(0, 0);
-          c.quadraticCurveTo(side * 4.5, 4.5, side * 2.5, 11);
-          c.strokeStyle = suit;
-          c.lineWidth = 4.8;
-          c.stroke();
-          c.beginPath();
-          c.moveTo(side * 3, 8);
-          c.lineTo(side * 2.5, 11);
-          c.strokeStyle = skin;
-          c.lineWidth = 4.1;
-          c.stroke();
-          c.beginPath();
-          c.moveTo(side * 0.3, 1);
-          c.lineTo(side * 2, 6);
-          c.strokeStyle = girl ? 'rgba(150, 131, 203, .45)' : 'rgba(185, 187, 194, .4)';
-          c.lineWidth = 0.8;
-          c.stroke();
-          c.restore();
-        }
-        drawArm(-1, armSwing);
-        drawArm(1, -armSwing);
-
-        if (girl) {
-          c.beginPath();
-          c.moveTo(-6, -29 + bob);
-          c.bezierCurveTo(-15, -27, -13, -12, -12, -4);
-          c.bezierCurveTo(-10, 0, -8, -4, -8, -8);
-          c.bezierCurveTo(-8, -16, -10, -22, -6, -29 + bob);
-          c.closePath();
-          c.fillStyle = hair;
-          c.fill();
-          c.beginPath();
-          c.moveTo(7, -29 + bob);
-          c.bezierCurveTo(15, -23, 12, -12, 12, -5);
-          c.bezierCurveTo(11, 0, 7, -3, 8, -8);
-          c.bezierCurveTo(8, -17, 10, -23, 7, -29 + bob);
-          c.closePath();
-          c.fill();
-        }
-
-        if (!backView) {
-          c.fillStyle = skin;
-          c.beginPath();
-          if (sideView) c.ellipse(2.2, -23 + bob, 5.8, 7.3, 0.08, 0, Math.PI * 2);
-          else c.ellipse(0, -23 + bob, 6.8, 8.2, 0, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = 'rgba(255, 227, 199, .44)';
-          c.beginPath();
-          c.ellipse(-2.2, -25 + bob, 2.7, 3.8, -0.3, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = '#c98679';
-          c.beginPath();
-          c.ellipse(sideView ? 6.7 : -4.1, -20.5 + bob, 1.1, 0.6, 0, 0, Math.PI * 2);
-          c.fill();
-
-          if (!sideView) {
-            for (const eyeX of [-2.7, 2.7]) {
-              c.fillStyle = '#fffdf5';
-              c.beginPath();
-              c.ellipse(eyeX, -23 + bob, 1.55, 1.35, 0, 0, Math.PI * 2);
-              c.fill();
-              c.fillStyle = '#61A07D';
-              c.beginPath();
-              c.arc(eyeX, -23 + bob, 0.92, 0, Math.PI * 2);
-              c.fill();
-              c.fillStyle = '#18251b';
-              c.beginPath();
-              c.arc(eyeX, -23 + bob, 0.42, 0, Math.PI * 2);
-              c.fill();
-            }
-            c.strokeStyle = 'rgba(70, 42, 37, .72)';
-            c.lineWidth = 0.7;
-            c.beginPath();
-            c.moveTo(-4.2, -25.4 + bob);
-            c.quadraticCurveTo(-2.8, -26.2 + bob, -1.4, -25.2 + bob);
-            c.moveTo(1.4, -25.2 + bob);
-            c.quadraticCurveTo(2.8, -26.2 + bob, 4.2, -25.4 + bob);
-            c.stroke();
+        if (backView) {
+          pixel(-6, -30 + bob, 12, 13, hair);
+          pixel(-4, -32 + bob, 8, 3, hairLight);
+          pixel(-5, -19 + bob, 10, 5, girl ? hair : hairLight);
+          if (girl) {
+            pixel(-8, -27 + bob, 3, 18, hair);
+            pixel(5, -27 + bob, 3, 18, hair);
+            pixel(-7, -12 + bob, 2, 3, hairLight);
+            pixel(6, -12 + bob, 2, 3, hairLight);
           } else {
-            c.fillStyle = '#fffdf5';
-            c.beginPath();
-            c.ellipse(4.5, -23 + bob, 1.35, 1.1, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#61A07D';
-            c.beginPath();
-            c.arc(4.8, -23 + bob, 0.82, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#18251b';
-            c.beginPath();
-            c.arc(5, -23 + bob, 0.4, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = skin;
-            c.beginPath();
-            c.moveTo(6, -22 + bob);
-            c.lineTo(8.5, -20.5 + bob);
-            c.lineTo(6, -19.8 + bob);
-            c.closePath();
-            c.fill();
+            pixel(-4, -18 + bob, 8, 2, hair);
           }
-        }
-
-        c.fillStyle = hair;
-        c.beginPath();
-        if (girl) {
-          c.moveTo(-7, -24 + bob);
-          c.bezierCurveTo(-9, -34 + bob, 6, -36 + bob, 8, -27 + bob);
-          c.quadraticCurveTo(3, -30 + bob, 1, -28 + bob);
-          c.quadraticCurveTo(-2, -26 + bob, -7, -24 + bob);
+          pixel(-3, -28 + bob, 6, 2, hairLight);
+        } else if (sideView) {
+          pixel(-4, -28 + bob, 9, 12, skin);
+          pixel(-5, -30 + bob, 10, 5, hair);
+          pixel(-4, -32 + bob, 7, 3, hairLight);
+          pixel(5, -24 + bob, 2, 3, skin);
+          pixel(4, -25 + bob, 2, 2, ink);
+          if (girl) {
+            pixel(-6, -25 + bob, 3, 16, hair);
+            pixel(-7, -12 + bob, 3, 4, hairLight);
+          } else {
+            pixel(-4, -20 + bob, 3, 3, hair);
+          }
         } else {
-          c.moveTo(-7, -25 + bob);
-          c.bezierCurveTo(-10, -33 + bob, -4, -36 + bob, 0, -33 + bob);
-          c.bezierCurveTo(5, -37 + bob, 11, -31 + bob, 7, -24 + bob);
-          c.quadraticCurveTo(3, -28 + bob, 1, -27 + bob);
-          c.quadraticCurveTo(-2, -25 + bob, -7, -25 + bob);
-        }
-        c.closePath();
-        c.fill();
-
-        c.strokeStyle = girl ? 'rgba(151, 111, 121, .72)' : 'rgba(255, 224, 139, .82)';
-        c.lineWidth = 0.85;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(-5.4, -30 + bob);
-        c.quadraticCurveTo(-2.5, -33 + bob, 0.2, -31 + bob);
-        c.moveTo(1, -32 + bob);
-        c.quadraticCurveTo(4.5, -34 + bob, 6.1, -29 + bob);
-        c.stroke();
-
-        if (girl) {
-          c.strokeStyle = 'rgba(151, 111, 121, .62)';
-          c.lineWidth = 0.75;
-          for (const side of [-1, 1]) {
-            c.beginPath();
-            c.moveTo(side * 9.5, -20 + bob);
-            c.bezierCurveTo(side * 11, -13, side * 7, -10, side * 10, -5);
-            c.stroke();
+          pixel(-5, -29 + bob, 10, 13, skin);
+          pixel(-7, -31 + bob, 14, 6, hair);
+          pixel(-5, -33 + bob, 10, 3, hairLight);
+          pixel(-6, -27 + bob, 3, 10, hair);
+          pixel(3, -27 + bob, 3, 10, hair);
+          if (girl) {
+            pixel(-7, -20 + bob, 3, 14, hair);
+            pixel(4, -20 + bob, 3, 14, hair);
+            pixel(-6, -8 + bob, 2, 3, hairLight);
+            pixel(5, -8 + bob, 2, 3, hairLight);
+          } else {
+            pixel(-4, -24 + bob, 2, 2, ink);
+            pixel(2, -24 + bob, 2, 2, ink);
+            pixel(-1, -21 + bob, 2, 2, '#DFAE58');
+            pixel(-4, -19 + bob, 2, 1, '#D24558');
+            pixel(2, -19 + bob, 2, 1, '#D24558');
           }
-        } else if (!backView) {
-          roundRect(4.9, -15.5 + bob, 2.6, 2.6, 1.2, '#D24558');
-          c.strokeStyle = '#FDA6AB';
-          c.lineWidth = 0.7;
-          c.beginPath();
-          c.arc(6.2, -14.2 + bob, 1.65, 0, Math.PI * 2);
-          c.stroke();
+        }
+
+        if (girl && !backView) {
+          pixel(-2, -23 + bob, 2, 2, '#61A07D');
+          pixel(2, -23 + bob, 2, 2, '#61A07D');
+        }
+        if (!girl && backView) {
+          pixel(-2, -8 + bob, 4, 5, '#D24558');
+          pixel(-1, -7 + bob, 2, 3, '#FDA6AB');
         }
         c.restore();
       }
@@ -1555,53 +1378,42 @@
         bCtx.imageSmoothingEnabled = true;
         gCtx.clearRect(0, 0, 64, 64);
         bCtx.clearRect(0, 0, 64, 64);
-        drawCharacter(gCtx, 32, 44, 'girl', 0, 0.82, 'down', false);
-        drawCharacter(bCtx, 32, 44, 'boy', 0, 0.82, 'down', false);
+        drawCharacter(gCtx, 32, 44, 'girl', 0, 0.95, 'down', false);
+        drawCharacter(bCtx, 32, 44, 'boy', 0, 0.95, 'down', false);
       }
 
-      // Compact island lodges mark the five portfolio destinations.
-      function drawHouse(loc, visited) {
+      function drawTent(loc, visited) {
         const x = loc.x;
         const y = loc.y;
-        px(ctx, x - 65, y - 34, 130, 85, '#5D300E');
-        px(ctx, x - 55, y - 27, 110, 67, visited ? '#E8B75F' : '#FAC977');
-        px(ctx, x - 48, y - 23, 96, 59, '#FBE2A4');
-        px(ctx, x - 53, y - 25, 106, 10, '#5D300E');
-        ctx.fillStyle = '#5D300E';
-        ctx.beginPath();
-        ctx.moveTo(x - 59, y - 18);
-        ctx.lineTo(x, y - 61);
-        ctx.lineTo(x + 59, y - 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = loc.roofBase;
-        ctx.beginPath();
-        ctx.moveTo(x - 48, y - 20);
-        ctx.lineTo(x, y - 54);
-        ctx.lineTo(x + 48, y - 20);
-        ctx.closePath();
-        ctx.fill();
-        for (let i = -36; i <= 30; i += 18) px(ctx, x + i, y - 31 + Math.abs(i) * 0.32, 12, 4, loc.roofDark);
-        px(ctx, x - 41, y - 9, 18, 15, '#5D300E');
-        px(ctx, x + 23, y - 9, 18, 15, '#5D300E');
-        px(ctx, x - 38, y - 6, 12, 9, '#61A07D');
-        px(ctx, x + 26, y - 6, 12, 9, '#61A07D');
-        px(ctx, x - 15, y - 11, 30, 44, '#5D300E');
-        px(ctx, x - 12, y - 8, 24, 39, loc.brickBase);
-        px(ctx, x - 9, y + 8, 18, 24, loc.doorColor);
-        px(ctx, x + 4, y + 20, 3, 3, '#FAC977');
-        px(ctx, x - 49, y + 16, 17, 15, '#61A07D');
-        px(ctx, x + 32, y + 16, 17, 15, '#61A07D');
-        px(ctx, x - 43, y + 18, 3, 3, '#FDA6AB');
-        px(ctx, x + 38, y + 17, 3, 3, '#D24558');
-        px(ctx, x - 16, y + 36, 32, 5, '#E8B75F');
-        px(ctx, x - 12, y + 42, 24, 4, '#5D300E');
-        px(ctx, x - 54, y + 53, 108, 21, '#5D300E');
-        ctx.fillStyle = '#FFF9F0';
-        ctx.font = '800 9px Unbounded, sans-serif';
+        const canopy = visited ? '#FDA6AB' : loc.roofBase;
+        px(ctx, x - 38, y + 7, 76, 4, 'rgba(93, 48, 14, .24)');
+        fillPolygon([[x - 34, y + 5], [x, y - 38], [x + 34, y + 5]], '#5D300E');
+        fillPolygon([[x - 29, y + 2], [x, y - 32], [x + 29, y + 2]], canopy);
+        fillPolygon([[x - 24, y + 1], [x - 2, y + 1], [x, y - 28]], '#FAC977');
+        fillPolygon([[x + 3, y + 1], [x + 25, y + 1], [x, y - 28]], '#61A07D');
+        px(ctx, x - 2, y - 28, 4, 30, '#C6E9C8');
+        px(ctx, x - 30, y + 2, 60, 3, '#5D300E');
+        if (loc.entrance === 'south') {
+          px(ctx, x - 8, y - 14, 16, 18, '#5D300E');
+          px(ctx, x - 5, y - 11, 10, 15, '#C6E9C8');
+          px(ctx, x - 2, y - 9, 4, 13, '#61A07D');
+          px(ctx, x - 13, y + 3, 26, 3, '#D24558');
+        } else {
+          px(ctx, x + 14, y - 12, 16, 16, '#5D300E');
+          px(ctx, x + 18, y - 9, 10, 13, '#C6E9C8');
+          px(ctx, x + 23, y - 7, 5, 11, '#61A07D');
+          px(ctx, x + 14, y + 3, 16, 3, '#D24558');
+        }
+        px(ctx, x - 32, y + 3, 3, 2, '#5D300E');
+        px(ctx, x + 29, y + 3, 3, 2, '#5D300E');
+        ctx.font = '700 9px "DM Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText((visited ? '✓ ' : '') + loc.label, x, y + 63);
+        const label = (visited ? '✓ ' : '') + loc.label;
+        const labelWidth = ctx.measureText(label).width + 10;
+        px(ctx, x - labelWidth / 2, y - 60, labelWidth, 13, '#5D300E');
+        ctx.fillStyle = '#FFF2D3';
+        ctx.fillText(label, x, y - 53);
       }
 
       function drawWaypoints() {
@@ -2095,14 +1907,14 @@
 
       function drawBridge(x) {
         const y = riverYAt(x);
-        px(ctx, x - 30, y - 35, 60, 70, '#5D300E');
-        px(ctx, x - 24, y - 33, 48, 66, '#FAC977');
-        for (let plankY = y - 30; plankY <= y + 27; plankY += 9) {
-          px(ctx, x - 23, plankY, 46, 2, '#8D5426');
+        px(ctx, x - BRIDGE_WIDTH / 2, y - 40, BRIDGE_WIDTH, 80, '#5D300E');
+        px(ctx, x - 26, y - 38, 52, 76, '#FAC977');
+        for (let plankY = y - 35; plankY <= y + 33; plankY += 9) {
+          px(ctx, x - 25, plankY, 50, 2, '#8D5426');
         }
-        px(ctx, x - 30, y - 35, 6, 70, '#5D300E');
-        px(ctx, x + 24, y - 35, 6, 70, '#5D300E');
-        for (let railY = y - 29; railY <= y + 22; railY += 17) {
+        px(ctx, x - 32, y - 40, 6, 80, '#5D300E');
+        px(ctx, x + 26, y - 40, 6, 80, '#5D300E');
+        for (let railY = y - 34; railY <= y + 26; railY += 17) {
           px(ctx, x - 32, railY, 5, 5, '#D24558');
           px(ctx, x + 27, railY, 5, 5, '#D24558');
         }
@@ -2237,7 +2049,7 @@
 
         for (const bridgeX of BRIDGE_X) {
           ctx.fillStyle = '#FAC977';
-          ctx.fillRect(mx + bridgeX * sx - 2, my + riverYAt(bridgeX) * sy - 4, 4, 8);
+          ctx.fillRect(mx + bridgeX * sx - 3, my + riverYAt(bridgeX) * sy - 5, 6, 10);
         }
         for (const shell of state.shells) {
           if (shell.collected) continue;
@@ -2300,11 +2112,10 @@
         for (const bridgeX of BRIDGE_X) drawBridge(bridgeX);
         drawHibiscus(350, 340, '#D24558');
         drawHibiscus(850, 340, '#FDA6AB');
-        drawWaypoints();
-
         for (const loc of LOCATIONS) {
-          drawHouse(loc, !!state.visited[loc.id]);
+          drawTent(loc, !!state.visited[loc.id]);
         }
+        drawWaypoints();
 
         const tNow = performance.now() / 320;
         for (const shell of state.shells) {
@@ -2383,7 +2194,8 @@
         const x = (e.clientX - rect.left) * CW / rect.width + camX;
         const y = (e.clientY - rect.top) * CH / rect.height + camY;
         const clickedLocation = LOCATIONS.find((loc) =>
-          Math.abs(x - loc.x) <= 65 && y >= loc.y - 61 && y <= loc.y + 74
+          (Math.abs(x - loc.x) <= 45 && y >= loc.y - 58 && y <= loc.y + 15)
+          || Math.hypot(x - loc.waypoint.x, y - loc.waypoint.y) <= loc.waypoint.radius + 12
         );
         const target = clickedLocation ? clickedLocation.waypoint : { x, y };
         if (!startAutoWalk(target.x, target.y)) {
