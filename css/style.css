@@ -16,6 +16,9 @@ nav{padding:12px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 nav .b{margin-right:auto;font:800 16px Unbounded,sans-serif;color:var(--wht);text-decoration:none}
 nav a{color:var(--wht);text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
 nav a.on,nav a:hover{border-color:var(--gre)}
+nav .nav-gh{display:inline-flex;align-items:center;border-bottom:none;color:var(--wht)}
+nav .nav-gh:hover{border-bottom:none;color:var(--gre)}
+nav .nav-gh svg{width:22px;height:22px;fill:currentColor}
 .p{border-radius:8px;padding:32px}
 .cre{background:var(--cre)}.gre{background:var(--gre)}.dk{background:var(--esp);color:var(--wht)}
 .top{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:2px;font-weight:500}
