@@ -2177,12 +2177,12 @@
         ctx.translate(-camX + sxOff, -camY + syOff);
 
         drawIsland();
-        drawLagoon();
         drawRiver();
-        for (const [x, y] of PALMS) drawPalm(x, y);
         drawBoat();
         drawRockCove();
         drawTrails();
+        drawLagoon();
+        for (const [x, y] of PALMS) drawPalm(x, y);
         for (const bridgeX of BRIDGE_X) drawBridge(bridgeX);
         drawHibiscus(350, 340, '#D24558');
         drawHibiscus(850, 340, '#FDA6AB');
