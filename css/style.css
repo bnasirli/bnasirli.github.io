@@ -39,4 +39,4 @@ ul{margin:0;padding-left:20px}
 .ft a{color:var(--wht);display:flex}
 .ft svg{width:26px;height:26px;fill:currentColor}
 a:focus-visible{outline:3px solid var(--mau);outline-offset:2px}
-@media(max-width:720px){.grid2,.proj{grid-template-columns:1fr}.p{padding:20px}.hero{min-height:460px}}
+@media(max-width:720px){.grid2,.proj{grid-template-columns:1fr}.p{padding:20px}.hero{min-height:460px}.cut{height:80%}}
