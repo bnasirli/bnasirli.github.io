@@ -265,6 +265,18 @@
       z-index: 10;
     }
     .overlay.hidden { display: none; }
+    #infoOverlay.location-popup {
+      align-items: flex-start;
+      justify-content: center;
+      background: rgba(36, 22, 14, 0.16);
+      pointer-events: none;
+    }
+    #infoOverlay.location-popup .modal {
+      max-width: 380px;
+      margin-top: 12px;
+      pointer-events: auto;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    }
 
     .modal {
       background: var(--bg-light);
@@ -678,6 +690,7 @@
           label: 'HOME',
           x: 600,
           y: 400,
+          waypoint: { x: 520, y: 600, radius: 29 },
           w: 128,
           h: 88,
           roofBase: '#c87c4b',
@@ -695,6 +708,7 @@
           label: 'SCHOOL NO. 147',
           x: 210,
           y: 210,
+          waypoint: { x: 270, y: 320, radius: 29 },
           w: 136,
           h: 88,
           roofBase: '#64a9cc',
@@ -712,6 +726,7 @@
           label: 'ADA UNIVERSITY',
           x: 990,
           y: 210,
+          waypoint: { x: 930, y: 320, radius: 29 },
           w: 136,
           h: 88,
           roofBase: '#58b775',
@@ -729,6 +744,7 @@
           label: 'ABOUT',
           x: 210,
           y: 610,
+          waypoint: { x: 320, y: 650, radius: 29 },
           w: 130,
           h: 88,
           roofBase: '#d9a667',
@@ -746,6 +762,7 @@
           label: 'PROJECTS',
           x: 990,
           y: 610,
+          waypoint: { x: 880, y: 650, radius: 29 },
           w: 132,
           h: 88,
           roofBase: '#ed9560',
@@ -884,9 +901,10 @@
         invuln: 0,
         shake: 0,
         visited: {},
+        dismissedLocationId: null,
         shells: SHELL_SKILLS.map((shell, i) => ({ ...shell, id: i, collected: false })),
         crabs: createCrabs(),
-        player: { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null },
+        player: { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null, path: [], pathIndex: 0 },
         keys: { up: false, down: false, left: false, right: false },
         particles: [],
         popups: []
@@ -898,16 +916,18 @@
         state.activeLocation = null;
         state.facing = 'down';
         state.walking = false;
+        state.dismissedLocationId = null;
         state.lives = 3;
         state.invuln = 0;
         state.shake = 0;
         state.visited = {};
         state.shells.forEach((shell) => { shell.collected = false; });
         state.crabs = createCrabs();
-        state.player = { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null };
+        state.player = { x: 600, y: 510, r: 15, speed: 235, dashCd: 0, dashTime: 0, tx: null, ty: null, path: [], pathIndex: 0 };
         state.particles = [];
         state.popups = [];
         infoOverlay.classList.add('hidden');
+        infoOverlay.classList.remove('location-popup');
         skillToast.classList.remove('show');
         pixelBanner.classList.remove('show');
         statusLine.style.display = '';
@@ -956,6 +976,269 @@
         for (const [palmX, palmY] of PALMS) {
           if (Math.hypot(x - palmX, y - palmY - 28) < 10 + radius) return false;
         }
+        for (const loc of LOCATIONS) {
+          const left = loc.x - 65;
+          const right = loc.x + 65;
+          const top = loc.y - 61;
+          const bottom = loc.y + 74;
+          const overlapsHouse = x + radius > left && x - radius < right
+            && y + radius > top && y - radius < bottom;
+          // Keep the road entrances open where a bridge aligns with a landmark.
+          const onRoadThroughDoor = Math.abs(x - loc.x) <= 16
+            && BRIDGE_X.some((bridgeX) => Math.abs(loc.x - bridgeX) < 1);
+          if (overlapsHouse && !onRoadThroughDoor) return false;
+        }
+        return true;
+      }
+
+      const PATH_CELL_SIZE = 20;
+      const PATH_COLS = Math.ceil(WORLD_W / PATH_CELL_SIZE);
+      const PATH_ROWS = Math.ceil(WORLD_H / PATH_CELL_SIZE);
+      const PATH_NEIGHBORS = [
+        [-1, -1, Math.SQRT2], [0, -1, 1], [1, -1, Math.SQRT2],
+        [-1, 0, 1], [1, 0, 1],
+        [-1, 1, Math.SQRT2], [0, 1, 1], [1, 1, Math.SQRT2]
+      ];
+
+      function pathCellId(x, y) {
+        const col = Math.max(0, Math.min(PATH_COLS - 1, Math.floor(x / PATH_CELL_SIZE)));
+        const row = Math.max(0, Math.min(PATH_ROWS - 1, Math.floor(y / PATH_CELL_SIZE)));
+        return row * PATH_COLS + col;
+      }
+
+      function pathCellPoint(id) {
+        return {
+          x: (id % PATH_COLS) * PATH_CELL_SIZE + PATH_CELL_SIZE / 2,
+          y: Math.floor(id / PATH_COLS) * PATH_CELL_SIZE + PATH_CELL_SIZE / 2
+        };
+      }
+
+      function pointSegmentDistance(x, y, ax, ay, bx, by) {
+        const vx = bx - ax;
+        const vy = by - ay;
+        const lengthSq = vx * vx + vy * vy;
+        const t = lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / lengthSq));
+        return Math.hypot(x - (ax + t * vx), y - (ay + t * vy));
+      }
+
+      function distanceToTrail(x, y) {
+        let nearest = Infinity;
+        for (const road of ROADS) {
+          for (let i = 1; i < road.length; i++) {
+            const a = road[i - 1];
+            const b = road[i];
+            nearest = Math.min(nearest, pointSegmentDistance(x, y, a[0], a[1], b[0], b[1]));
+          }
+        }
+        return nearest;
+      }
+
+      function createPathGrid() {
+        const size = PATH_COLS * PATH_ROWS;
+        const blocked = new Uint8Array(size);
+        const costs = new Float32Array(size);
+        for (let id = 0; id < size; id++) {
+          const point = pathCellPoint(id);
+          if (!isWalkable(point.x, point.y)) {
+            blocked[id] = 1;
+            continue;
+          }
+          costs[id] = distanceToTrail(point.x, point.y) < 23 ? 0.92 : 1.08;
+        }
+        return { blocked, costs };
+      }
+
+      function pathNeighbors(id, grid, visit) {
+        const col = id % PATH_COLS;
+        const row = Math.floor(id / PATH_COLS);
+        for (const [dx, dy, distance] of PATH_NEIGHBORS) {
+          const nextCol = col + dx;
+          const nextRow = row + dy;
+          if (nextCol < 0 || nextCol >= PATH_COLS || nextRow < 0 || nextRow >= PATH_ROWS) continue;
+          const nextId = nextRow * PATH_COLS + nextCol;
+          if (grid.blocked[nextId]) continue;
+          if (dx !== 0 && dy !== 0) {
+            if (grid.blocked[row * PATH_COLS + nextCol] || grid.blocked[nextRow * PATH_COLS + col]) continue;
+          }
+          visit(nextId, distance);
+        }
+      }
+
+      function collectReachable(startId, grid) {
+        const reachable = new Uint8Array(grid.blocked.length);
+        const queue = new Int32Array(grid.blocked.length);
+        let head = 0;
+        let tail = 0;
+        reachable[startId] = 1;
+        queue[tail++] = startId;
+        while (head < tail) {
+          const id = queue[head++];
+          pathNeighbors(id, grid, (nextId) => {
+            if (reachable[nextId]) return;
+            reachable[nextId] = 1;
+            queue[tail++] = nextId;
+          });
+        }
+        return reachable;
+      }
+
+      function heapPush(heap, item) {
+        let index = heap.length;
+        heap.push(item);
+        while (index > 0) {
+          const parent = Math.floor((index - 1) / 2);
+          if (heap[parent].score <= item.score) break;
+          heap[index] = heap[parent];
+          index = parent;
+        }
+        heap[index] = item;
+      }
+
+      function heapPop(heap) {
+        const first = heap[0];
+        const last = heap.pop();
+        if (heap.length > 0) {
+          let index = 0;
+          while (true) {
+            const left = index * 2 + 1;
+            const right = left + 1;
+            if (left >= heap.length) break;
+            const child = right < heap.length && heap[right].score < heap[left].score ? right : left;
+            if (heap[child].score >= last.score) break;
+            heap[index] = heap[child];
+            index = child;
+          }
+          heap[index] = last;
+        }
+        return first;
+      }
+
+      function findAStarPath(startId, goalId, grid) {
+        const size = grid.blocked.length;
+        const costs = new Float32Array(size);
+        costs.fill(Infinity);
+        const previous = new Int32Array(size);
+        previous.fill(-1);
+        const closed = new Uint8Array(size);
+        const start = pathCellPoint(startId);
+        const goal = pathCellPoint(goalId);
+        const heuristic = (id) => {
+          const point = pathCellPoint(id);
+          const dx = Math.abs(point.x - goal.x) / PATH_CELL_SIZE;
+          const dy = Math.abs(point.y - goal.y) / PATH_CELL_SIZE;
+          return (Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy)) * 0.92;
+        };
+        const open = [];
+        costs[startId] = 0;
+        heapPush(open, { id: startId, score: heuristic(startId) });
+        while (open.length > 0) {
+          const current = heapPop(open).id;
+          if (closed[current]) continue;
+          if (current === goalId) {
+            const path = [];
+            for (let id = goalId; id !== -1; id = previous[id]) {
+              path.push(pathCellPoint(id));
+              if (id === startId) break;
+            }
+            if (path[path.length - 1].x !== start.x || path[path.length - 1].y !== start.y) return null;
+            return path.reverse();
+          }
+          closed[current] = 1;
+          pathNeighbors(current, grid, (nextId, distance) => {
+            if (closed[nextId]) return;
+            const candidate = costs[current] + distance * grid.costs[nextId];
+            if (candidate >= costs[nextId]) return;
+            costs[nextId] = candidate;
+            previous[nextId] = current;
+            heapPush(open, { id: nextId, score: candidate + heuristic(nextId) });
+          });
+        }
+        return null;
+      }
+
+      function segmentIsWalkable(a, b) {
+        const distance = Math.hypot(b.x - a.x, b.y - a.y);
+        const steps = Math.max(1, Math.ceil(distance / 7));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          if (!isWalkable(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false;
+        }
+        return true;
+      }
+
+      function smoothPath(path) {
+        if (path.length < 3) return path;
+        const smoothed = [path[0]];
+        let anchor = 0;
+        while (anchor < path.length - 1) {
+          let next = path.length - 1;
+          while (next > anchor + 1 && !segmentIsWalkable(path[anchor], path[next])) next--;
+          smoothed.push(path[next]);
+          anchor = next;
+        }
+        return smoothed;
+      }
+
+      function cancelAutoWalk() {
+        const player = state.player;
+        if (player.path.length > 0 && statusLine.textContent === 'Following the island trail…') {
+          statusLine.textContent = 'Use arrow keys, WASD, or tap the map. Find seashells and visit each landmark.';
+        }
+        player.tx = null;
+        player.ty = null;
+        player.path = [];
+        player.pathIndex = 0;
+      }
+
+      function startAutoWalk(targetX, targetY) {
+        cancelAutoWalk();
+        const player = state.player;
+        const grid = createPathGrid();
+        const naturalStartId = pathCellId(player.x, player.y);
+        let startId = !grid.blocked[naturalStartId]
+          && segmentIsWalkable(player, pathCellPoint(naturalStartId)) ? naturalStartId : -1;
+        if (startId < 0) {
+          const candidates = [];
+          for (let id = 0; id < grid.blocked.length; id++) {
+            if (grid.blocked[id]) continue;
+            const point = pathCellPoint(id);
+            candidates.push({ id, distance: (point.x - player.x) ** 2 + (point.y - player.y) ** 2 });
+          }
+          candidates.sort((a, b) => a.distance - b.distance);
+          const nearest = candidates.find((candidate) => segmentIsWalkable(player, pathCellPoint(candidate.id)));
+          if (!nearest) return false;
+          startId = nearest.id;
+        }
+        const reachable = collectReachable(startId, grid);
+        let goalId = -1;
+        let nearestDistance = Infinity;
+        for (let id = 0; id < grid.blocked.length; id++) {
+          if (!reachable[id]) continue;
+          const point = pathCellPoint(id);
+          const distance = (point.x - targetX) ** 2 + (point.y - targetY) ** 2;
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            goalId = id;
+          }
+        }
+        if (goalId < 0) return false;
+
+        const route = findAStarPath(startId, goalId, grid);
+        if (!route) return false;
+        const startPoint = pathCellPoint(startId);
+        const exactTarget = { x: targetX, y: targetY };
+        const rawPath = [player];
+        if (Math.hypot(player.x - startPoint.x, player.y - startPoint.y) > 2) rawPath.push(startPoint);
+        rawPath.push(...route.slice(1));
+        const destination = pathCellPoint(goalId);
+        if (isWalkable(targetX, targetY) && segmentIsWalkable(destination, exactTarget)) rawPath.push(exactTarget);
+        const points = smoothPath(rawPath).slice(1);
+        player.path = points;
+        player.pathIndex = 0;
+        const finalPoint = points[points.length - 1] || player;
+        player.tx = finalPoint.x;
+        player.ty = finalPoint.y;
+        if (points.length > 0) statusLine.textContent = 'Following the island trail…';
         return true;
       }
 
@@ -1321,6 +1604,38 @@
         ctx.fillText((visited ? '✓ ' : '') + loc.label, x, y + 63);
       }
 
+      function drawWaypoints() {
+        const time = performance.now() / 460;
+        for (const loc of LOCATIONS) {
+          const point = loc.waypoint;
+          const pulse = (Math.sin(time + point.x) + 1) / 2;
+          ctx.save();
+          ctx.translate(point.x, point.y);
+          ctx.shadowColor = 'rgba(255, 247, 190, 0.95)';
+          ctx.shadowBlur = 10 + pulse * 8;
+          ctx.fillStyle = 'rgba(255, 244, 179, 0.18)';
+          ctx.beginPath();
+          ctx.arc(0, 0, point.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(255, 252, 220, 0.95)';
+          ctx.beginPath();
+          ctx.arc(0, 0, point.radius - 1 + pulse * 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(17, 119, 111, 0.9)';
+          ctx.beginPath();
+          ctx.arc(0, 0, point.radius - 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#fff9d8';
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
       function drawSeashell(x, y, bob) {
         ctx.save();
         ctx.translate(Math.round(x), Math.round(y + bob));
@@ -1426,11 +1741,9 @@
       }
 
       function openLocationModal(loc) {
-        state.modalOpen = true;
+        state.modalOpen = false;
         state.gameOver = false;
         state.activeLocation = loc;
-        state.player.tx = null;
-        state.player.ty = null;
         state.visited[loc.id] = true;
         updateHUD();
         chime(587, 0.09, 'triangle');
@@ -1444,14 +1757,23 @@
         btnVisitPage.style.display = 'inline-block';
         btnVisitPage.textContent = loc.btnLabel;
         btnKeepExploring.textContent = 'Keep Exploring';
+        infoOverlay.classList.add('location-popup');
         infoOverlay.classList.remove('hidden');
         statusLine.textContent = 'Arrived at ' + loc.title + '!';
       }
 
+      function closeLocationPopup() {
+        infoOverlay.classList.add('hidden');
+        infoOverlay.classList.remove('location-popup');
+        state.activeLocation = null;
+      }
+
       function openGameOverModal() {
+        cancelAutoWalk();
         state.modalOpen = true;
         state.gameOver = true;
         state.activeLocation = null;
+        infoOverlay.classList.remove('location-popup');
         skillsContainer.style.display = 'none';
         infoKicker.textContent = 'A Curious Crab';
         infoTitle.textContent = 'The Crab Got You!';
@@ -1462,9 +1784,12 @@
       }
 
       function openSkillsModal() {
+        if (state.activeLocation) state.dismissedLocationId = state.activeLocation.id;
+        cancelAutoWalk();
         state.modalOpen = true;
         state.gameOver = false;
         state.activeLocation = null;
+        infoOverlay.classList.remove('location-popup');
         skillsContainer.innerHTML = '';
         skillsContainer.style.display = 'flex';
         infoKicker.textContent = 'Seashells Found · Accomplishments';
@@ -1490,15 +1815,29 @@
           resetGame();
           return;
         }
+        if (state.activeLocation) state.dismissedLocationId = state.activeLocation.id;
         infoOverlay.classList.add('hidden');
+        infoOverlay.classList.remove('location-popup');
         state.modalOpen = false;
-        if (state.activeLocation) {
-          state.player.y = Math.min(WORLD_H - 40, state.activeLocation.y + state.activeLocation.h / 2 + 40);
-        }
         state.activeLocation = null;
       }
 
-      let lastVisitedCooldown = 0;
+      function updateLocationPresence() {
+        const player = state.player;
+        const inside = LOCATIONS.find((loc) =>
+          Math.hypot(player.x - loc.waypoint.x, player.y - loc.waypoint.y) <= loc.waypoint.radius
+        ) || null;
+
+        if (state.dismissedLocationId && (!inside || inside.id !== state.dismissedLocationId)) {
+          state.dismissedLocationId = null;
+        }
+        if (state.activeLocation && (!inside || inside.id !== state.activeLocation.id)) {
+          closeLocationPopup();
+        }
+        if (inside && !state.activeLocation && state.dismissedLocationId !== inside.id) {
+          openLocationModal(inside);
+        }
+      }
 
       function update(dt) {
         if (!state.started || state.modalOpen) return;
@@ -1511,7 +1850,6 @@
         if (pl.dashTime > 0) pl.dashTime = Math.max(0, pl.dashTime - dt);
         if (state.invuln > 0) state.invuln = Math.max(0, state.invuln - dt);
         if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
-        if (lastVisitedCooldown > 0) lastVisitedCooldown = Math.max(0, lastVisitedCooldown - dt);
 
         let dx = 0, dy = 0;
         if (state.keys.left) dx -= 1;
@@ -1519,14 +1857,24 @@
         if (state.keys.up) dy -= 1;
         if (state.keys.down) dy += 1;
 
+        let autoTarget = null;
         if (dx !== 0 || dy !== 0) {
-          pl.tx = null; pl.ty = null;
-        } else if (pl.tx !== null) {
-          const vx = pl.tx - pl.x;
-          const vy = pl.ty - pl.y;
-          const d = Math.hypot(vx, vy);
-          if (d < 6) { pl.tx = null; pl.ty = null; }
-          else { dx = vx / d; dy = vy / d; }
+          cancelAutoWalk();
+        } else {
+          while (pl.pathIndex < pl.path.length
+            && Math.hypot(pl.path[pl.pathIndex].x - pl.x, pl.path[pl.pathIndex].y - pl.y) < 3) {
+            pl.pathIndex++;
+          }
+          if (pl.pathIndex >= pl.path.length) {
+            if (pl.path.length > 0) cancelAutoWalk();
+          } else {
+            autoTarget = pl.path[pl.pathIndex];
+            const vx = autoTarget.x - pl.x;
+            const vy = autoTarget.y - pl.y;
+            const distance = Math.hypot(vx, vy);
+            dx = vx / distance;
+            dy = vy / distance;
+          }
         }
 
         state.walking = dx !== 0 || dy !== 0;
@@ -1539,10 +1887,19 @@
         if (dx !== 0 || dy !== 0) {
           const len = Math.hypot(dx, dy);
           const spd = pl.speed * (pl.dashTime > 0 ? 2.2 : 1);
-          const nextX = pl.x + (dx / len) * spd * dt;
-          const nextY = pl.y + (dy / len) * spd * dt;
-          if (isWalkable(nextX, pl.y)) pl.x = nextX;
-          if (isWalkable(pl.x, nextY)) pl.y = nextY;
+          const travel = spd * dt;
+          if (autoTarget && Math.hypot(autoTarget.x - pl.x, autoTarget.y - pl.y) <= travel
+            && segmentIsWalkable(pl, autoTarget)) {
+            pl.x = autoTarget.x;
+            pl.y = autoTarget.y;
+            pl.pathIndex++;
+            if (pl.pathIndex >= pl.path.length) cancelAutoWalk();
+          } else {
+            const nextX = pl.x + (dx / len) * spd * dt;
+            const nextY = pl.y + (dy / len) * spd * dt;
+            if (isWalkable(nextX, pl.y)) pl.x = nextX;
+            if (isWalkable(pl.x, nextY)) pl.y = nextY;
+          }
           state.walkPhase += dt * (pl.dashTime > 0 ? 18 : 11);
         }
 
@@ -1595,15 +1952,7 @@
           }
         }
 
-        if (lastVisitedCooldown <= 0) {
-          for (const loc of LOCATIONS) {
-            if (Math.abs(pl.x - loc.x) < loc.w / 2 && Math.abs(pl.y - loc.y) < loc.h / 2) {
-              lastVisitedCooldown = 0.6;
-              openLocationModal(loc);
-              return;
-            }
-          }
-        }
+        updateLocationPresence();
 
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const pt = state.particles[i];
@@ -1897,6 +2246,7 @@
         drawRockCove();
         drawTrails();
         for (const bridgeX of BRIDGE_X) drawBridge(bridgeX);
+        drawWaypoints();
 
         for (const loc of LOCATIONS) {
           drawHouse(loc, !!state.visited[loc.id]);
@@ -1910,10 +2260,31 @@
 
         for (const crab of state.crabs) drawCrab(crab);
 
-        if (state.player.tx !== null) {
-          ctx.strokeStyle = 'rgba(36, 22, 14, 0.45)';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(state.player.tx, state.player.ty, 9, 0, Math.PI * 2); ctx.stroke();
+        if (state.player.pathIndex < state.player.path.length) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 250, 218, 0.9)';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.setLineDash([7, 7]);
+          ctx.beginPath();
+          ctx.moveTo(state.player.x, state.player.y);
+          for (let i = state.player.pathIndex; i < state.player.path.length; i++) {
+            ctx.lineTo(state.player.path[i].x, state.player.path[i].y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const target = state.player.path[state.player.path.length - 1];
+          ctx.fillStyle = 'rgba(24, 126, 116, 0.42)';
+          ctx.beginPath();
+          ctx.arc(target.x, target.y, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 250, 218, 0.95)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(target.x, target.y, 11, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
 
         // Player
@@ -1955,15 +2326,25 @@
         const rect = canvas.getBoundingClientRect();
         const camX = Math.max(0, Math.min(WORLD_W - CW, state.player.x - CW / 2));
         const camY = Math.max(0, Math.min(WORLD_H - CH, state.player.y - CH / 2));
-        state.player.tx = (e.clientX - rect.left) + camX;
-        state.player.ty = (e.clientY - rect.top) + camY;
+        const x = (e.clientX - rect.left) * CW / rect.width + camX;
+        const y = (e.clientY - rect.top) * CH / rect.height + camY;
+        const clickedLocation = LOCATIONS.find((loc) =>
+          Math.abs(x - loc.x) <= 65 && y >= loc.y - 61 && y <= loc.y + 74
+        );
+        const target = clickedLocation ? clickedLocation.waypoint : { x, y };
+        if (!startAutoWalk(target.x, target.y)) {
+          statusLine.textContent = 'Could not find a reachable trail from here.';
+        }
       });
 
       window.addEventListener('keydown', (e) => {
+        let movingKey = true;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.keys.up = true;
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.down = true;
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+        else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.keys.up = true;
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') state.keys.down = true;
+        else movingKey = false;
+        if (movingKey) cancelAutoWalk();
         if (e.key === 'Shift') triggerDash();
       });
       window.addEventListener('keyup', (e) => {
@@ -1975,7 +2356,7 @@
 
       function bindPad(id, k) {
         const el = document.getElementById(id);
-        const on = (e) => { e.preventDefault(); ensureAudio(); state.keys[k] = true; };
+        const on = (e) => { e.preventDefault(); ensureAudio(); cancelAutoWalk(); state.keys[k] = true; };
         const off = (e) => { e.preventDefault(); state.keys[k] = false; };
         el.addEventListener('pointerdown', on);
         el.addEventListener('pointerup', off);
@@ -2054,7 +2435,9 @@
           introOverlay.classList.add('hidden');
           const id = btn.getAttribute('data-jump');
           const loc = LOCATIONS.find((l) => l.id === id);
-          if (loc) openLocationModal(loc);
+          if (loc && !startAutoWalk(loc.waypoint.x, loc.waypoint.y)) {
+            statusLine.textContent = 'Could not find a reachable trail from here.';
+          }
         });
       });
 
